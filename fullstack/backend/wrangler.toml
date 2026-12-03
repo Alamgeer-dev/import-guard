@@ -1,0 +1,29 @@
+# ImportGuard API — Cloudflare Worker
+# Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+
+name = "importguard-api"
+main = "src/worker.js"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[vars]
+JWT_EXPIRY_DAYS = "7"
+ANON_TEXT_LIMIT = "1000000"
+FREE_MAX_FILES = "5"
+FREE_MAX_BYTES = "5000000"
+PRO_MAX_FILES = "50"
+PRO_MAX_BYTES = "50000000"
+RETENTION_HOURS = "24"
+
+# Created with: npx wrangler d1 create importguard
+[[d1_databases]]
+binding = "DB"
+database_name = "importguard"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Created with: npx wrangler r2 bucket create importguard-files
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "importguard-files"

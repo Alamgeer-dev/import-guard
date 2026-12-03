@@ -1,10 +1,12 @@
 node_modules/
-App_Data/
+.vercel/
+.wrangler/
+.wrangler-dry/
+.dev.vars
+.env
 dist/
 .angular/
-*.user
+App_Data/
 *.db
 *.db-shm
 *.db-wal
-.vs/
-.env

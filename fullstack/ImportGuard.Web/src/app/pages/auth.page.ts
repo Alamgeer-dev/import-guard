@@ -66,7 +66,7 @@ import { ToastService } from '../core/toast.service';
               Already have an account? <a routerLink="/login">Sign in</a>
             }
           </p>
-          <p class="hint">The API must be running at <code>http://localhost:5080</code>. Accounts are stored in the local SQLite database.</p>
+          <p class="hint">The API must be reachable. Local development runs it at <code>http://localhost:5080</code>; deployed builds use the configured API URL.</p>
         </div>
       </div>
     </section>
@@ -159,7 +159,7 @@ export class AuthPage {
 
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string; errors?: string[] } };
-    if (anyErr?.status === 0) return 'The API is not running. Start the Hono API (npm start in backend) at http://localhost:5080.';
+    if (anyErr?.status === 0) return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
     if (anyErr?.error?.errors?.length) return anyErr.error.errors.join(' ');
     return anyErr?.error?.message || 'Check your details and try again.';
   }

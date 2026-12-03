@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm install --legacy-peer-deps && cd ImportGuard.Web && npm install --legacy-peer-deps",
+  "buildCommand": "cd ImportGuard.Web && npm run build:deploy",
+  "outputDirectory": "ImportGuard.Web/dist/ImportGuard.Web/browser",
+  "rewrites": [
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}

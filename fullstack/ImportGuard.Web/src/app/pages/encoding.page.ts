@@ -131,7 +131,7 @@ export class EncodingPage {
 
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string }; message?: string };
-    if (anyErr?.status === 0) return 'The API is not running. Start the Hono API (npm start in backend) at http://localhost:5080.';
+    if (anyErr?.status === 0) return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
     return anyErr?.error?.message || anyErr?.message || 'Unexpected error.';
   }
 }

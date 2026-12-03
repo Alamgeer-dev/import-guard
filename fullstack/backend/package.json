@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "ImportGuard bulk CSV validation API built with Hono.js",
+  "description": "ImportGuard bulk CSV validation API built with Hono.js. Runs locally on Node, on Vercel Functions with Postgres + Blob, and on Cloudflare Workers with D1 + R2.",
   "engineStrict": true,
   "engines": {
     "node": ">=22.13.0"
@@ -11,10 +11,20 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "deploy:worker": "wrangler deploy",
+    "cf:migrate:local": "wrangler d1 migrations apply importguard --local",
+    "cf:migrate:remote": "wrangler d1 migrations apply importguard --remote",
+    "cf:dev": "wrangler dev"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
-    "hono": "^4.13.23"
+    "@vercel/blob": "^2.0.0",
+    "@vercel/functions": "^3.1.0",
+    "hono": "^4.13.23",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "wrangler": "^4.30.0"
   }
 }

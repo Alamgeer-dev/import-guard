@@ -1,0 +1,14 @@
+{
+  "name": "import-guard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ImportGuard static site plus full-stack Angular + Hono.js deployment.",
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@vercel/blob": "^2.0.0",
+    "@vercel/functions": "^3.1.0",
+    "hono": "^4.13.23",
+    "pg": "^8.13.1"
+  }
+}

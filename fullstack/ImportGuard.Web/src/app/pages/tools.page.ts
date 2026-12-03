@@ -74,7 +74,7 @@ import { PLATFORMS } from '../core/platforms';
           <div class="step"><div class="num">PROCESS</div><h3>Background worker</h3><p>A background worker validates each file and writes corrected CSV and report files.</p></div>
           <div class="step"><div class="num">DOWNLOAD</div><h3>Collect results</h3><p>Temporary files are cleaned automatically after the retention window.</p></div>
         </div>
-        <div class="note">Bulk jobs require the Hono.js API running locally at <code>http://localhost:5080</code>. The Angular app shows a clear error if it is offline.</div>
+        <div class="note">Bulk jobs require the ImportGuard API. Local development runs it at <code>http://localhost:5080</code>; deployed builds use the configured API URL.</div>
       </div>
     </section>
   `,

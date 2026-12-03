@@ -5,6 +5,8 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
+    "build:deploy": "node scripts/write-config.mjs && ng build && node scripts/prepare-static.mjs",
+    "config": "node scripts/write-config.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:ImportGuard.Web": "node dist/ImportGuard.Web/server/server.mjs"

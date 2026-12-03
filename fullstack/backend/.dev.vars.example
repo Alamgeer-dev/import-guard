@@ -1,0 +1,3 @@
+# Copy to `.dev.vars` for `wrangler dev`. In production set this with
+# `npx wrangler secret put JWT_SECRET` (or the Cloudflare dashboard).
+JWT_SECRET=replace-with-a-long-random-string

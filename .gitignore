@@ -1,0 +1,12 @@
+node_modules/
+.vercel/
+.wrangler/
+.wrangler-dry/
+.dev.vars
+.env
+dist/
+.angular/
+App_Data/
+*.db
+*.db-shm
+*.db-wal

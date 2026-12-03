@@ -1,4 +1,35 @@
-export const API_BASE = 'http://localhost:5080';
+declare global {
+  interface Window {
+    __IG_API_BASE__?: string;
+  }
+}
+
+/**
+ * Resolve the API origin for the current deployment.
+ *
+ * Priority:
+ * 1. `window.__IG_API_BASE__` written by `scripts/write-config.mjs` at build time
+ *    (Cloudflare Pages sets it to the Workers URL).
+ * 2. Local development falls back to the Hono dev server.
+ * 3. Everywhere else uses same-origin `/api` (Vercel serves the API function
+ *    from the same deployment).
+ */
+function resolveApiBase(): string {
+  if (typeof window !== 'undefined') {
+    const runtime = window.__IG_API_BASE__;
+    if (typeof runtime === 'string' && runtime.trim()) {
+      return runtime.trim().replace(/\/+$/, '');
+    }
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') {
+      return 'http://localhost:5080';
+    }
+    return '';
+  }
+  return 'http://localhost:5080';
+}
+
+export const API_BASE = resolveApiBase();
 
 export interface AnalysisIssue {
   severity: 'error' | 'warning';

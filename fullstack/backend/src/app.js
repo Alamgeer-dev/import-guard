@@ -1,0 +1,329 @@
+/* ImportGuard API routes.
+ *
+ * `createApp` receives the platform-specific database and storage adapters so
+ * the exact same routes, validation engine and auth run on local Node, Vercel
+ * Functions and Cloudflare Workers.
+ */
+import { Hono } from 'hono';
+import { cors } from 'hono/cors';
+import { bodyLimit } from 'hono/body-limit';
+
+import {
+  analyze,
+  applyMapping,
+  fixTypes,
+  profileTypes,
+  profiles,
+  repairEncoding,
+  suggestMapping,
+  table,
+  templates,
+} from './engine.js';
+import {
+  hashPassword,
+  normalizeEmail,
+  requireAuth,
+  signToken,
+  validEmail,
+  verifyPassword,
+} from './auth.js';
+import { runCleanup, runJob } from './process.js';
+
+const encoder = new TextEncoder();
+
+const DEFAULTS = {
+  jwtSecret: 'importguard-dev-secret-change-me',
+  jwtExpiryDays: 7,
+  anonTextLimit: 1_000_000,
+  freeMaxFiles: 5,
+  freeMaxBytes: 5_000_000,
+  proMaxFiles: 50,
+  proMaxBytes: 50_000_000,
+  retentionHours: 24,
+};
+
+function normalizeConfig(config = {}) {
+  const out = {};
+  for (const [key, fallback] of Object.entries(DEFAULTS)) {
+    const value = config[key];
+    out[key] = typeof fallback === 'number'
+      ? Number(value ?? fallback) || fallback
+      : value || fallback;
+  }
+  return out;
+}
+
+const byteLength = (text) => encoder.encode(String(text ?? '')).length;
+
+function baseName(name) {
+  const clean = String(name || 'upload.csv').replace(/\\/g, '/');
+  const file = clean.slice(clean.lastIndexOf('/') + 1) || 'upload.csv';
+  const dot = file.lastIndexOf('.');
+  return dot > 0 ? file.slice(0, dot) : file;
+}
+
+function stringifyCsv(headers, rows, delimiter = ',') {
+  const escape = (v) => {
+    const s = v == null ? '' : String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  return [headers, ...rows].map((r) => r.map(escape).join(delimiter)).join('\r\n');
+}
+
+async function readJson(c) {
+  try {
+    return await c.req.json();
+  } catch {
+    return null;
+  }
+}
+
+export function createApp({ db, storage, config = {}, background } = {}) {
+  const cfg = normalizeConfig(config);
+  const authConfig = { secret: cfg.jwtSecret, expiryDays: cfg.jwtExpiryDays };
+  const requireUser = requireAuth(authConfig);
+  const requestLimit = Math.max(cfg.proMaxBytes, 60_000_000);
+
+  const schedule = typeof background === 'function'
+    ? background
+    : (promise) => { promise.catch((err) => console.error('Background task failed:', err)); };
+
+  const app = new Hono();
+
+  app.use('*', cors({
+    // Bearer-token auth (no cookies), so reflecting the caller origin keeps
+    // local, Vercel and Pages deployments working without a fixed allowlist.
+    origin: (origin) => origin || '*',
+    allowHeaders: ['Content-Type', 'Authorization'],
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    maxAge: 86400,
+  }));
+
+  /* ---------------- health ---------------- */
+
+  app.get('/', (c) => c.json({
+    service: 'ImportGuard API (Hono)',
+    status: 'ok',
+    storage: storage?.driver || 'unknown',
+    database: db?.driver || 'unknown',
+    endpoints: ['/api/auth', '/api/tools', '/api/jobs'],
+  }));
+
+  /* ---------------- auth ---------------- */
+
+  app.post('/api/auth/register', async (c) => {
+    const body = await readJson(c);
+    if (!body) return c.json({ message: 'Invalid request body.' }, 400);
+
+    const email = normalizeEmail(body.email);
+    const password = String(body.password || '');
+    if (!validEmail(email)) return c.json({ message: 'Enter a valid email address.' }, 400);
+    if (password.length < 6) return c.json({ message: 'Password must be at least 6 characters.' }, 400);
+    if (await db.findUserByEmail(email)) {
+      return c.json({ message: 'An account with this email already exists.' }, 400);
+    }
+
+    const { hash, salt } = await hashPassword(password);
+    const user = await db.createUser({ email, passwordHash: hash, passwordSalt: salt });
+    const token = await signToken(user, authConfig);
+    return c.json({ token, email: user.email, plan: user.plan });
+  });
+
+  app.post('/api/auth/login', async (c) => {
+    const body = await readJson(c);
+    if (!body) return c.json({ message: 'Invalid request body.' }, 400);
+
+    const email = normalizeEmail(body.email);
+    const password = String(body.password || '');
+    const user = await db.findUserByEmail(email);
+    if (!user || !(await verifyPassword(password, user.password_salt, user.password_hash))) {
+      return c.json({ message: 'Invalid email or password.' }, 401);
+    }
+    const token = await signToken(user, authConfig);
+    return c.json({ token, email: user.email, plan: user.plan });
+  });
+
+  app.get('/api/auth/me', requireUser, async (c) => {
+    const claims = c.get('user');
+    const user = await db.findUserById(claims.sub);
+    if (!user) return c.json({ message: 'Please sign in again.' }, 401);
+    return c.json({ email: user.email, plan: user.plan, createdAt: user.created_at });
+  });
+
+  /* ---------------- tools ---------------- */
+
+  app.get('/api/tools/profiles', (c) => {
+    const out = {};
+    for (const [key, value] of Object.entries(profiles)) {
+      out[key] = { label: value.label, required: value.required };
+    }
+    return c.json(out);
+  });
+
+  app.get('/api/tools/templates', (c) => c.json(templates));
+
+  app.post('/api/tools/validate', async (c) => {
+    const body = await readJson(c);
+    if (!body || typeof body.text !== 'string' || !body.text.trim()) {
+      return c.json({ message: 'No file content was provided.' }, 400);
+    }
+    if (byteLength(body.text) > cfg.anonTextLimit) {
+      return c.json({
+        message: 'This file is too large for the free online validator. Create a job in the dashboard for larger files.',
+      }, 413);
+    }
+    const parsed = table(body.text);
+    if (!parsed.headers.length) return c.json({ message: 'No header row was found in this file.' }, 400);
+    return c.json(analyze(parsed, body.platform || 'generic'));
+  });
+
+  app.post('/api/tools/map', async (c) => {
+    const body = await readJson(c);
+    if (!body || typeof body.text !== 'string' || !body.text.trim()) {
+      return c.json({ message: 'No file content was provided.' }, 400);
+    }
+    const templateKey = templates[body.template] ? body.template : 'generic';
+    const parsed = table(body.text);
+    const mapping = body.mapping && typeof body.mapping === 'object'
+      ? body.mapping
+      : suggestMapping(parsed.headers, templateKey);
+    const mapped = applyMapping(parsed.headers, parsed.rows, templateKey, mapping);
+    return c.json({
+      sourceHeaders: parsed.headers,
+      targets: templates[templateKey],
+      mapping,
+      headers: mapped.headers,
+      rows: mapped.rows.slice(0, 50),
+      total: mapped.rows.length,
+      csv: mapped.rows.length || mapped.headers.length
+        ? stringifyCsv(mapped.headers, mapped.rows)
+        : '',
+    });
+  });
+
+  app.post('/api/tools/types', async (c) => {
+    const body = await readJson(c);
+    if (!body || typeof body.text !== 'string' || !body.text.trim()) {
+      return c.json({ message: 'No file content was provided.' }, 400);
+    }
+    const parsed = table(body.text);
+    const columns = profileTypes(parsed);
+    const fixed = fixTypes(parsed);
+    return c.json({ columns, csv: stringifyCsv(fixed.headers, fixed.rows, fixed.delimiter) });
+  });
+
+  app.post('/api/tools/encoding', async (c) => {
+    const body = await readJson(c);
+    if (!body || typeof body.text !== 'string') {
+      return c.json({ message: 'No text was provided.' }, 400);
+    }
+    const text = repairEncoding(body.text, {
+      fixMojibake: body.fixMojibake !== false,
+      removeBom: body.removeBom !== false,
+      trimCells: body.trimCells !== false,
+      normalizeLines: body.normalizeLines !== false,
+      removeEmptyRows: body.removeEmptyRows !== false,
+    });
+    return c.json({ text });
+  });
+
+  /* ---------------- jobs ---------------- */
+
+  app.use('/api/jobs', bodyLimit({
+    maxSize: requestLimit,
+    onError: (c) => c.json({ message: 'Upload is too large for this server.' }, 413),
+  }));
+
+  app.post('/api/jobs', requireUser, async (c) => {
+    const claims = c.get('user');
+    const body = await c.req.parseBody({ all: true });
+
+    const raw = body.files;
+    let files = raw == null ? [] : Array.isArray(raw) ? raw : [raw];
+    files = files.filter((f) => f && typeof f === 'object' && typeof f.arrayBuffer === 'function' && f.size > 0);
+
+    if (!files.length) return c.json({ message: 'Select at least one CSV file.' }, 400);
+
+    const isPro = String(claims.plan || 'Free').toLowerCase() === 'pro';
+    const maxFiles = isPro ? cfg.proMaxFiles : cfg.freeMaxFiles;
+    const maxBytes = isPro ? cfg.proMaxBytes : cfg.freeMaxBytes;
+
+    if (files.length > maxFiles) {
+      return c.json({ message: `Your plan allows up to ${maxFiles} files per job.` }, 400);
+    }
+    const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+    if (totalBytes > maxBytes) {
+      return c.json({ message: `Your plan allows up to ${Math.round(maxBytes / 1_000_000)} MB per job.` }, 400);
+    }
+
+    const platform = Array.isArray(body.platform) ? body.platform[0] : (body.platform || 'generic');
+    const job = await db.createJob(claims.sub, platform);
+
+    for (const file of files) {
+      const fileId = await db.addJobFile(job.id, file.name || 'upload.csv');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const ref = await storage.put(`${job.id}/${fileId}.csv`, bytes, 'text/csv');
+      await db.setOriginalRef(fileId, ref);
+    }
+
+    schedule(runJob(job.id, { db, storage }).catch(async (err) => {
+      console.error(`Job ${job.id} failed unexpectedly:`, err);
+      try {
+        await db.saveJobStatus(job.id, 'Failed', new Date().toISOString(), err?.message || String(err));
+      } catch {
+        /* ignore */
+      }
+    }));
+    schedule(runCleanup({ db, storage, retentionHours: cfg.retentionHours }).catch(() => {}));
+
+    return c.json({ id: job.id, status: 'Queued', files: files.length }, 202);
+  });
+
+  app.get('/api/jobs', requireUser, async (c) => {
+    const claims = c.get('user');
+    return c.json(await db.listJobs(claims.sub));
+  });
+
+  app.get('/api/jobs/:id', requireUser, async (c) => {
+    const claims = c.get('user');
+    const job = await db.getJobForUser(c.req.param('id'), claims.sub);
+    return job ? c.json(job) : c.json({ message: 'Job not found.' }, 404);
+  });
+
+  app.get('/api/jobs/:id/download/:fileId', requireUser, async (c) => {
+    const claims = c.get('user');
+    const jobId = Number(c.req.param('id'));
+    const fileId = Number(c.req.param('fileId'));
+    const file = await db.getFileForUser(jobId, fileId, claims.sub);
+    if (!file) return c.json({ message: 'File not found.' }, 404);
+
+    const kind = (c.req.query('kind') || 'corrected').toLowerCase();
+    const ref = kind === 'report' ? file.report_file : file.corrected_file;
+    if (!ref) {
+      return c.json({ message: 'This temporary file has expired. Run the job again to regenerate it.' }, 410);
+    }
+
+    const bytes = await storage.get(ref);
+    if (!bytes) {
+      return c.json({ message: 'This temporary file has expired. Run the job again to regenerate it.' }, 410);
+    }
+
+    const suffix = kind === 'report' ? '_report' : '_corrected';
+    const downloadName = `${baseName(file.original_name)}${suffix}.csv`;
+
+    return c.body(bytes, 200, {
+      'Content-Type': 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${downloadName.replace(/["\\]/g, '_')}"`,
+    });
+  });
+
+  /* ---------------- errors ---------------- */
+
+  app.notFound((c) => c.json({ message: 'Not found.' }, 404));
+  app.onError((err, c) => {
+    console.error('Unhandled API error:', err);
+    return c.json({ message: 'Unexpected server error.' }, 500);
+  });
+
+  return app;
+}

@@ -301,7 +301,7 @@ export class ValidatorPage {
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string }; message?: string };
     if (anyErr?.status === 0) {
-      return 'The API is not running. Start the Hono API at http://localhost:5080 and try again.';
+      return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
     }
     return anyErr?.error?.message || anyErr?.message || 'Unexpected error.';
   }
