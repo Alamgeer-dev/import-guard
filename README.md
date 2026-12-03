@@ -53,7 +53,10 @@ All processing happens in the browser; no file contents are uploaded.
 
 ## Full-stack version
 
-A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a Hono.js API on Node.js with SQLite. See [`fullstack/README.md`](fullstack/README.md) for setup.
+A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a portable Hono.js API that runs on Node locally, Vercel Functions (Postgres + Blob) and Cloudflare Workers (D1 + R2). See [`fullstack/README.md`](fullstack/README.md) for deployment steps.
+
+- **Vercel (live):** <https://import-guard-omega.vercel.app/> — the Angular app and anonymous tools are live; register/login and bulk jobs turn on once Postgres and Blob are connected in the Vercel project.
+- **Cloudflare:** Worker + D1 + R2 for the API, Pages for the front end (see `fullstack/README.md`).
 
 ## Planned (from the research document)
 

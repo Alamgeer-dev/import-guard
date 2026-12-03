@@ -22,10 +22,21 @@ function configFromEnv(env) {
   };
 }
 
+let schemaReady = null;
+
 export default {
   async fetch(request, env, ctx) {
     const db = createD1Db(env.DB);
-    await db.ensureSchema();
+
+    // DDL is idempotent but expensive; run it once per isolate, not per request.
+    if (!schemaReady) {
+      schemaReady = db.ensureSchema().catch((err) => {
+        schemaReady = null;
+        throw err;
+      });
+    }
+    await schemaReady;
+
     const storage = createR2Storage(env.BUCKET);
 
     // Build per request so background work uses this request's waitUntil.

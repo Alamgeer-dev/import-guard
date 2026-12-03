@@ -16,8 +16,8 @@ The original static site lives in the repo root (`ImportGuard/`) and remains usa
 
 ```
 fullstack/
-  api/[...route].js        Vercel function entry (used when the project root is fullstack/)
-  vercel.json              Vercel build/output config for the fullstack/ root
+  api/index.js             Vercel function entry (reached via the /api/(.*) rewrite)
+  vercel.json              Vercel build/output + routing config for the fullstack/ root
   package.json             Vercel function dependencies
   backend/
     src/
@@ -87,28 +87,43 @@ as Vercel, where the API is served from `/api`.
 
 ## Deploy to Vercel
 
-The repository root contains `vercel.json`, `package.json` and `api/[...route].js`, so an
+The repository root contains `vercel.json`, `package.json` and `api/index.js`, so an
 existing Vercel project whose **Root Directory is the repository root** builds the new
 full-stack app automatically. A project rooted at `fullstack/` also works and uses
 `fullstack/vercel.json` instead.
 
-1. In the Vercel project, open **Storage → Create Database → Postgres** and connect it.
-   This provides `DATABASE_URL` (or `POSTGRES_URL`).
+> **Routing note:** on non-Next.js Vercel projects a filesystem catch-all
+> (`api/[...route].js`) only matches one path segment. Both `vercel.json` files therefore
+> rewrite `/api/(.*)` to the fixed `api/index` function *before* the SPA fallback, and Hono
+> handles the nested routes internally. Keep that rewrite first if you edit the config.
+
+1. In the Vercel project, open **Storage → Create Database → Postgres** (Neon) and connect
+   it. This provides `DATABASE_URL` (or `POSTGRES_URL`).
 2. **Storage → Create → Blob** and connect it. This provides `BLOB_READ_WRITE_TOKEN`.
-3. **Settings → Environment Variables** add `JWT_SECRET` (a long random string).
-   Optionally add the limits from the table above.
+3. **Settings → Environment Variables** add `JWT_SECRET` (a long random string) and redeploy
+   so it is available to the function. Optionally add the limits from the table above.
 4. Redeploy. The build runs `npm run build:deploy` and serves the Angular SPA from
    `fullstack/ImportGuard.Web/dist/ImportGuard.Web/browser`; `/api/*` is handled by the
-   Hono function in `api/[...route].js`.
+   Hono function in `api/index.js`.
+
+**Expected state before Postgres is connected:** the site and the anonymous tools
+(`/api/tools/validate`, `map`, `types`, `encoding`, `profiles`, `templates`) work, while
+`/api/auth/*` returns **503** with `"The database is not configured for this deployment."`
+Connecting Postgres + Blob and redeploying enables register/login, the dashboard and bulk
+job downloads.
 
 The Vercel deployment uses the same-origin `/api` path, so no frontend URL configuration
 is needed.
 
 ## Deploy to Cloudflare
 
-Two projects: a **Worker** for the API and a **Pages** project for the frontend.
+Two projects: a **Worker** for the API and a **Pages** project for the frontend. The frontend
+calls the Worker cross-origin with Bearer tokens, so no cookies or CORS allowlist is needed
+(the API reflects any origin).
 
 ### 1. Worker (Hono API, D1 + R2)
+
+The fastest path is one CLI deploy from a machine that is logged in to Cloudflare:
 
 ```powershell
 cd fullstack/backend
@@ -126,10 +141,17 @@ npx wrangler deploy
 
 Note the deployed URL, for example `https://importguard-api.<subdomain>.workers.dev`.
 
-For GitHub auto-deploy: Cloudflare Dashboard → **Workers & Pages → Create → Connect to
-Git**, choose the repository, set the root directory to `fullstack/backend`, build command
-`npm install`, deploy command `npx wrangler deploy`. Add the D1 and R2 bindings and the
-`JWT_SECRET` secret in the dashboard.
+For **GitHub auto-deploy** (Workers Builds): Cloudflare Dashboard → **Workers & Pages →
+Create → Connect to Git**, choose the repository, set the root directory to
+`fullstack/backend`, build command `npm install`, deploy command `npx wrangler deploy`.
+Before the first build, replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` in
+`fullstack/backend/wrangler.toml` with the real D1 ID and commit it — Workers Builds runs
+`wrangler deploy`, which rejects the placeholder. Add the D1 (`DB`) and R2 (`BUCKET`)
+bindings and the `JWT_SECRET` secret in the Worker settings, then run the remote D1
+migration once (`npx wrangler d1 migrations apply importguard --remote`).
+
+> Large bulk jobs (up to 50 MB) can exceed the Workers **free-plan** CPU limit. Use the Pro
+> plan for heavy bulk uploads; the tools and modest jobs work on the free plan.
 
 ### 2. Pages (Angular frontend)
 
