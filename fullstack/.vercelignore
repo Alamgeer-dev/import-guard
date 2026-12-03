@@ -1,9 +1,0 @@
-node_modules
-ImportGuard.Web/node_modules
-ImportGuard.Web/dist
-ImportGuard.Web/.angular
-backend/node_modules
-backend/App_Data
-*.db
-*.db-shm
-*.db-wal

@@ -1,5 +1,7 @@
 /* Local development entry point (Node).
  * Run with `npm start` from the backend folder.
+ * Uses SQLite + filesystem storage for local development.
+ * Production target: Cloudflare Workers with D1 (see worker.js).
  */
 import { serve } from '@hono/node-server';
 
@@ -23,26 +25,3 @@ const config = {
 
 const db = createSqliteDb({ dbPath: process.env.DB_PATH });
 const storage = createFsStorage();
-
-const app = createApp({
-  db,
-  storage,
-  config,
-  background: (promise) => {
-    promise.catch((err) => console.error('Background task failed:', err));
-  },
-});
-
-function cleanup() {
-  runCleanup({ db, storage, retentionHours: Number(config.retentionHours || 24) })
-    .catch((err) => console.error('Temporary file cleanup failed:', err));
-}
-
-cleanup();
-const timer = setInterval(cleanup, 60 * 60 * 1000);
-timer.unref?.();
-
-serve({ fetch: app.fetch, port: PORT }, (info) => {
-  console.log(`ImportGuard API (Hono) listening on http://localhost:${info.port}`);
-  console.log(`  database: ${db.driver} | storage: ${storage.driver}`);
-});

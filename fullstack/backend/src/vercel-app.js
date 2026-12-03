@@ -1,14 +1,11 @@
-/* Vercel entry point.
+/* Cloudflare Workers entry point (also usable as fallback).
  *
- * Uses Postgres for the database (DATABASE_URL / POSTGRES_URL) and Vercel Blob
- * for job files (BLOB_READ_WRITE_TOKEN).
- *
- * The database is resolved lazily so the anonymous tool endpoints still work
- * while a project is being configured (or if only the validator is needed).
+ * Uses D1 for the database and D1-backed file storage.
+ * Same API surface as the Vercel version but with Cloudflare-native bindings.
  */
 import { createApp } from './app.js';
 import { getPostgresDb } from './db/postgres.js';
-import { createVercelBlobStorage } from './storage/blob.js';
+import { createD1Storage } from './storage/d1.js';
 
 function configFromEnv() {
   return {
@@ -58,20 +55,14 @@ let appPromise = null;
 export function getVercelApp() {
   if (!appPromise) {
     appPromise = (async () => {
-      const storage = createVercelBlobStorage();
+      const storage = createD1Storage();
 
       let background;
       try {
-        const { waitUntil } = await import('@vercel/functions');
-        background = (promise) => {
-          try {
-            waitUntil(promise);
-          } catch {
-            promise.catch(() => {});
-          }
-        };
-      } catch {
+        // @vercel/functions is no longer a dependency; fall back to no-op waitUntil
         background = (promise) => { promise.catch(() => {}); };
+      } catch {
+        background = (promise) => { promise.catch(() => {}); }
       }
 
       return createApp({
