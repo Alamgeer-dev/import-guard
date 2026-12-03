@@ -1,5 +1,9 @@
 /* Vercel Node.js serverless entry for the ImportGuard Hono API when the
  * Vercel project Root Directory is the repository root.
+ *
+ * Vercel's filesystem catch-all (`api/[...route].js`) only matches a single
+ * path segment on non-Next.js projects, so this fixed entry is reached through
+ * the `/api/(.*)` rewrite in vercel.json and Hono does the internal routing.
  */
 import { getRequestListener } from '@hono/node-server';
 import { getVercelApp } from '../fullstack/backend/src/vercel-app.js';

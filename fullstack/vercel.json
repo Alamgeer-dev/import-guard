@@ -5,6 +5,7 @@
   "buildCommand": "cd ImportGuard.Web && npm run build:deploy",
   "outputDirectory": "ImportGuard.Web/dist/ImportGuard.Web/browser",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
