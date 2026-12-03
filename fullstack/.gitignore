@@ -1,0 +1,10 @@
+node_modules/
+App_Data/
+dist/
+.angular/
+*.user
+*.db
+*.db-shm
+*.db-wal
+.vs/
+.env

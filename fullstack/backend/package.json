@@ -1,0 +1,20 @@
+{
+  "name": "importguard-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ImportGuard bulk CSV validation API built with Hono.js",
+  "engineStrict": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23"
+  }
+}

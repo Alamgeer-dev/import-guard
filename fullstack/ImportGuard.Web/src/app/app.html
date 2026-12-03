@@ -1,0 +1,83 @@
+<div class="site-header">
+  <div class="container nav">
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.5 20 6v5.5c0 5-3.2 8.6-8 10-4.8-1.4-8-5-8-10V6l8-3.5Z" />
+          <path d="m8.6 12.2 2.3 2.3 4.6-4.7" />
+        </svg>
+      </span>
+      <span>ImportGuard<small>Data import intelligence</small></span>
+    </a>
+
+    <nav class="navlinks" [class.open]="menuOpen()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+      <a routerLink="/tools" routerLinkActive="active" (click)="closeMenu()">Tools</a>
+      <a routerLink="/guides" routerLinkActive="active" (click)="closeMenu()">Guides</a>
+      <a routerLink="/pricing" routerLinkActive="active" (click)="closeMenu()">Pricing</a>
+      <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a>
+    </nav>
+
+    <div class="nav-actions">
+      @if (auth.user(); as user) {
+        <a class="btn sm ghost" routerLink="/dashboard">Dashboard</a>
+        <button class="btn sm" type="button" (click)="logout()">Sign out</button>
+      } @else {
+        <a class="btn sm ghost" routerLink="/login">Sign in</a>
+        <a class="btn primary sm" routerLink="/register">Start free</a>
+      }
+      <button class="menu-toggle" type="button" aria-label="Menu" (click)="toggleMenu()">&#9776;</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footgrid">
+      <div>
+        <a class="brand" routerLink="/">
+          <span class="mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.5 20 6v5.5c0 5-3.2 8.6-8 10-4.8-1.4-8-5-8-10V6l8-3.5Z" />
+              <path d="m8.6 12.2 2.3 2.3 4.6-4.7" />
+            </svg>
+          </span>
+          <span>ImportGuard<small>Data import intelligence</small></span>
+        </a>
+        <p style="margin-top:14px;max-width:310px">Diagnose, fix and validate your data before it breaks an import. Built for teams who would rather solve the problem than read another error message.</p>
+      </div>
+      <div>
+        <h4>Tools</h4>
+        <a routerLink="/validator">Universal validator</a>
+        <a routerLink="/shopify-csv-validator">Shopify validator</a>
+        <a routerLink="/column-mapper">Column mapper</a>
+        <a routerLink="/data-type-checker">Data type checker</a>
+        <a routerLink="/encoding-repair">Encoding repair</a>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <a routerLink="/guides">Import guides</a>
+        <a routerLink="/tools">All tools</a>
+        <a routerLink="/dashboard">Bulk jobs</a>
+        <a routerLink="/pricing">Pricing</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a routerLink="/about">About</a>
+        <a routerLink="/about">Privacy first</a>
+        <a routerLink="/about">Contact</a>
+        <a routerLink="/guides">FAQ</a>
+      </div>
+    </div>
+    <div class="footbottom">
+      <span>&copy; {{ year }} ImportGuard. Full-stack build.</span>
+      <span>Small files run locally. Bulk jobs are processed on your own API.</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" [class.show]="toast.message().length > 0">{{ toast.message() }}</div>

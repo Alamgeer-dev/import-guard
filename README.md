@@ -51,10 +51,12 @@ CSV/TSV/TXT tools work fully offline. XLSX support loads SheetJS from a CDN, so 
 
 All processing happens in the browser; no file contents are uploaded.
 
+## Full-stack version
+
+A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a Hono.js API on Node.js with SQLite. See [`fullstack/README.md`](fullstack/README.md) for setup.
+
 ## Planned (from the research document)
 
-- Server-side bulk processing and large-file jobs (ASP.NET Core API)
 - PDF reports, platform-specific premium templates
 - Spreadsheet Health Report (SheetRescue direction)
 - Schema comparison / migration readiness (MigrationPilot direction)
-- Developer API and accounts (SQL Server)
