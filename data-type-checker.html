@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excel / CSV Data Type Checker — ImportGuard</title>
+<meta name="description" content="Detect mixed data types, numbers stored as text and inconsistent date formats in CSV or Excel files.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Data type checker</div>
+    <div class="eyebrow">Data repair</div><h1>Data type &amp; date checker.</h1>
+    <p>Numbers stored as text. Dates in five formats. A column that is half numbers and half words. This tool profiles every column, explains the problem and exports a normalized CSV.</p>
+  </div>
+  <div data-ig="types"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Why it matters</div><h2>"It looks like a number, so why won't it import?"</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">⌗</div><h3>Numbers stored as text</h3><p>A leading space, a currency symbol or an apostrophe can turn a price into a string.</p></div>
+      <div class="card"><div class="ic">▦</div><h3>Mixed date formats</h3><p>2026-01-05, 05/06/2026 and 13/02/2026 in one column = unpredictable imports.</p></div>
+      <div class="card"><div class="ic">✓</div><h3>Clean export</h3><p>Convert numeric text to numbers and normalize dates to YYYY-MM-DD in one click.</p></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

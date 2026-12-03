@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV Encoding & Formatting Repair — ImportGuard</title>
+<meta name="description" content="Fix mojibake, UTF-8 BOM, stray whitespace and broken line endings in CSV files with a live preview.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Encoding repair</div>
+    <div class="eyebrow">Data repair</div><h1>Encoding &amp; formatting repair.</h1>
+    <p>Paste a broken file or upload one. Watch the cleaned version update live, then download it. No formulas, no Power Query, no guesswork.</p>
+  </div>
+  <div data-ig="encoding"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Common fixes</div><h2>Small characters, big import failures.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">Ã</div><h3>Mojibake</h3><p><code>cafÃ©</code> and <code>â€™</code> are UTF-8 bytes read as the wrong encoding. We repair them.</p></div>
+      <div class="card"><div class="ic">BOM</div><h3>UTF-8 BOM</h3><p>An invisible character at the start of a file can break the first column header.</p></div>
+      <div class="card"><div class="ic">↵</div><h3>Line endings</h3><p>Mixed LF and CRLF line breaks confuse some importers. We normalize them.</p></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopify Product CSV Validator — ImportGuard</title>
+<meta name="description" content="Validate a Shopify product CSV before import: required fields, variants, SKUs, prices, inventory and image URLs. Free browser tool.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Shopify validator</div>
+    <div class="eyebrow">Platform validator · Shopify</div><h1>Shopify CSV validator.</h1>
+    <p>Check a product export before Shopify rejects it. Missing titles and handles, invalid variant prices, duplicate SKUs, broken image URLs and incomplete variant data — found in one pass with a corrected file at the end.</p>
+  </div>
+  <div data-ig="validator" data-platform="shopify"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Shopify-specific checks</div><h2>What this validator looks for.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">1</div><h3>Required product fields</h3><p>Title, Handle, Body HTML, Vendor, Product Category, Type, Tags, Published and Option1 fields.</p></div>
+      <div class="card"><div class="ic">2</div><h3>Variant integrity</h3><p>Variant SKU, price and inventory quantity — including duplicate SKUs across rows.</p></div>
+      <div class="card"><div class="ic">3</div><h3>Image URLs</h3><p>Image Src values must be valid http(s) URLs, not local paths or plain text.</p></div>
+    </div>
+  </section>
+  <section class="section faq">
+    <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Shopify import errors, answered.</h2></div></div>
+    <details><summary>Why does Shopify say "CSV file is invalid"?</summary><p>Usually a missing required column, a malformed row (wrong number of commas), an invalid price or a duplicate handle/SKU. Run the validator and check the error rows first.</p></details>
+    <details><summary>Can I validate product variants?</summary><p>Yes. The Shopify profile checks Option1 Name/Value, Variant SKU, Variant Price and Variant Inventory Qty, and flags duplicate identifiers.</p></details>
+    <details><summary>Does my file get uploaded?</summary><p>No. Parsing and validation happen in your browser. The corrected CSV is generated locally and downloaded by you.</p></details>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salesforce CSV Import Validator — ImportGuard</title>
+<meta name="description" content="Check Salesforce lead and contact CSV files for required fields, invalid emails, duplicates and formatting issues.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Salesforce validator</div>
+    <div class="eyebrow">Platform validator · Salesforce</div><h1>Salesforce CSV validator.</h1>
+    <p>CRM imports fail on small things: a missing Last Name, a blank Company, a malformed email. Check your lead or contact file against those rules before the import window closes.</p>
+  </div>
+  <div data-ig="validator" data-platform="salesforce"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Salesforce-specific checks</div><h2>Fewer rejected rows.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">1</div><h3>Lead essentials</h3><p>Last Name, Company and Email required by the Salesforce lead profile.</p></div>
+      <div class="card"><div class="ic">@</div><h3>Email & identity</h3><p>Invalid addresses and duplicate emails reported with row numbers.</p></div>
+      <div class="card"><div class="ic">⌗</div><h3>Clean values</h3><p>Whitespace, encoding and visible field problems normalized in the exported file.</p></div>
+    </div>
+  </section>
+  <section class="section faq">
+    <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Salesforce import questions.</h2></div></div>
+    <details><summary>Why are my leads being rejected?</summary><p>Usually missing required fields (Last Name, Company) or invalid email values. The report pinpoints the exact row.</p></details>
+    <details><summary>Can I validate contacts as well as leads?</summary><p>Yes — the same profile checks the core identity fields used by both objects.</p></details>
+    <details><summary>Is there a file size limit?</summary><p>There is no server limit, because files are processed in your browser. Very large files depend on your device memory.</p></details>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

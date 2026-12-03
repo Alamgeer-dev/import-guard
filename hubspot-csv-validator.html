@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HubSpot CSV Import Checker — ImportGuard</title>
+<meta name="description" content="Validate HubSpot contact imports: required email, first name and last name, invalid emails, duplicates and formatting.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / HubSpot checker</div>
+    <div class="eyebrow">Platform validator · HubSpot</div><h1>HubSpot import checker.</h1>
+    <p>Contact lists rarely arrive clean. Validate emails, required identity fields, duplicates and inconsistent names before HubSpot rejects the file or creates messy records.</p>
+  </div>
+  <div data-ig="validator" data-platform="hubspot"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">HubSpot-specific checks</div><h2>Cleaner contacts, fewer merge jobs.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">@</div><h3>Email validation</h3><p>Malformed addresses flagged per row before they become bad contacts.</p></div>
+      <div class="card"><div class="ic">1</div><h3>Required fields</h3><p>Email, First Name and Last Name checked against the HubSpot contacts profile.</p></div>
+      <div class="card"><div class="ic">⧉</div><h3>Duplicate records</h3><p>Repeated emails detected so you do not import the same person twice.</p></div>
+    </div>
+  </section>
+  <section class="section faq">
+    <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>HubSpot import questions.</h2></div></div>
+    <details><summary>Which columns are mandatory for HubSpot contacts?</summary><p>Email, First Name and Last Name in this validator's profile. HubSpot may accept fewer fields, but complete records avoid cleanup later.</p></details>
+    <details><summary>Does it check phone number formats?</summary><p>It flags whitespace and inconsistent text. Deep country-code normalization is planned for a future release.</p></details>
+    <details><summary>Are my contacts private?</summary><p>Yes. Everything runs locally in the browser — no contact data reaches a server.</p></details>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

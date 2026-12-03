@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Universal CSV Import Validator — ImportGuard</title>
+<meta name="description" content="Check any CSV or Excel file for import errors before uploading it to Shopify, WooCommerce, HubSpot, Salesforce or Magento.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Universal validator</div>
+    <div class="eyebrow">Flagship tool · Import preflight</div><h1>Universal CSV import validator.</h1>
+    <p>Find out whether your file is ready for import — and exactly what to fix if it is not. The report lists every issue with its row, column and severity, then gives you a corrected file.</p>
+  </div>
+  <div data-ig="validator"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">What it checks</div><h2>12 checks in one pass.</h2></div></div>
+    <div class="grid four">
+      <div class="card"><div class="ic">1</div><h3>Structure</h3><p>Missing or duplicate headers, empty columns, row length mismatches.</p></div>
+      <div class="card"><div class="ic">2</div><h3>Required fields</h3><p>Destination-specific mandatory columns and empty values.</p></div>
+      <div class="card"><div class="ic">3</div><h3>Values</h3><p>Invalid emails, URLs, prices, quantities and dates.</p></div>
+      <div class="card"><div class="ic">4</div><h3>Duplicates & encoding</h3><p>Repeated IDs/SKUs, mojibake, whitespace and mixed types.</p></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

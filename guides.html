@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data Import Guides & FAQ — ImportGuard</title>
+<meta name="description" content="Practical guides for CSV import errors, Shopify and WooCommerce validation, Excel date formats, duplicate records and encoding problems.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Guides">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / Guides</div>
+    <div class="eyebrow">Resources</div><h1>Import guides that end with a fix.</h1>
+    <p>Short answers to the problems people actually search for. Each guide links to a tool that does the work for you.</p>
+  </div>
+
+  <section class="section" style="border-top:none;padding-top:10px">
+    <div class="section-head"><div><div class="eyebrow">Import problems</div><h2>Start with the error you are seeing.</h2></div></div>
+    <div class="grid">
+      <a class="card" href="validator.html"><div class="ic">⌁</div><h3>CSV import failed</h3><p>Check the header row, column count, required fields and invalid values before retrying.</p><div class="meta"><span class="tag">Troubleshooting</span></div></a>
+      <a class="card" href="shopify-csv-validator.html"><div class="ic">S</div><h3>Shopify CSV import errors</h3><p>Product title, handle, variant SKU, price and inventory — the usual suspects.</p><div class="meta"><span class="tag">Shopify</span></div></a>
+      <a class="card" href="woocommerce-csv-validator.html"><div class="ic">W</div><h3>WooCommerce import errors</h3><p>Numeric prices, stock values and image URLs validated before upload.</p><div class="meta"><span class="tag">WooCommerce</span></div></a>
+      <a class="card" href="data-type-checker.html"><div class="ic">▦</div><h3>Excel mixed date formats</h3><p>Multiple date formats in one column are normalized to YYYY-MM-DD.</p><div class="meta"><span class="tag">Excel</span></div></a>
+      <a class="card" href="data-type-checker.html"><div class="ic">⌗</div><h3>Numbers stored as text</h3><p>Find invisible spaces, currency symbols and text digits that break calculations.</p><div class="meta"><span class="tag">Excel</span></div></a>
+      <a class="card" href="encoding-repair.html"><div class="ic">Ã</div><h3>Fix corrupted CSV characters</h3><p>Repair mojibake like <code>cafÃ©</code> and remove an invisible BOM.</p><div class="meta"><span class="tag">Encoding</span></div></a>
+    </div>
+  </section>
+
+  <section class="section prose">
+    <div class="eyebrow">Quick reference</div><h2>Three rules that prevent most import failures.</h2>
+    <div class="grid">
+      <div class="step"><div class="num">RULE 01</div><h3>One header row, no duplicates</h3><p>Blank or repeated headers make column mapping ambiguous. Give every column a unique name.</p></div>
+      <div class="step"><div class="num">RULE 02</div><h3>Numbers are numbers</h3><p>Remove currency symbols, words and spaces from prices and quantities before import.</p></div>
+      <div class="step"><div class="num">RULE 03</div><h3>One date format per column</h3><p>Use ISO <code>YYYY-MM-DD</code>. It removes ambiguity between US and international formats.</p></div>
+    </div>
+    <h2>Recommended workflow for a large file</h2>
+    <ol>
+      <li>Run the <a href="validator.html" style="color:var(--cyan)">universal validator</a> first and download the diagnostic report.</li>
+      <li>Fix structural problems: missing headers, duplicate columns, row length mismatches.</li>
+      <li>Use the <a href="data-type-checker.html" style="color:var(--cyan)">data type checker</a> for mixed types and dates.</li>
+      <li>Use <a href="column-mapper.html" style="color:var(--cyan)">column mapping</a> if the destination expects different field names.</li>
+      <li>Run the destination-specific validator one last time, then import.</li>
+    </ol>
+  </section>
+
+  <section class="section faq" id="faq">
+    <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Questions we hear most.</h2></div></div>
+    <details><summary>Is ImportGuard really free?</summary><p>The browser tools are free to use, with no account and no upload. Premium bulk processing, platform packages and API access are planned as paid options.</p></details>
+    <details><summary>What is the maximum file size?</summary><p>There is no server limit because processing happens on your device. Large files are limited by your browser's available memory.</p></details>
+    <details><summary>Are my files stored anywhere?</summary><p>No. Files are read locally and never sent to a server. Downloaded reports are created in your browser.</p></details>
+    <details><summary>Can I use the corrected file directly in Shopify or WooCommerce?</summary><p>Yes — the corrected CSV keeps your original headers and delimiter, so it can be used as the import file after you review the report.</p></details>
+    <details><summary>Which file formats are supported?</summary><p>CSV, TSV and TXT work fully offline. XLSX is supported when SheetJS loads from the CDN (requires internet).</p></details>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

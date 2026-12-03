@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WooCommerce CSV Import Validator — ImportGuard</title>
+<meta name="description" content="Fix WooCommerce CSV import errors before uploading: required product columns, prices, stock, categories and images.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / WooCommerce validator</div>
+    <div class="eyebrow">Platform validator · WooCommerce</div><h1>WooCommerce CSV validator.</h1>
+    <p>A product feed with a missing SKU, an invalid regular price or a stock value of "five" will fail at import. This tool checks the columns WooCommerce expects and gives you a corrected file.</p>
+  </div>
+  <div data-ig="validator" data-platform="woocommerce"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">WooCommerce-specific checks</div><h2>Ready for the importer.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">1</div><h3>Required columns</h3><p>Name, SKU, Regular price, Stock, Category and Published status.</p></div>
+      <div class="card"><div class="ic">2</div><h3>Numeric fields</h3><p>Prices and stock quantities must be numbers — currency symbols and words are flagged.</p></div>
+      <div class="card"><div class="ic">3</div><h3>Images & duplicates</h3><p>Image URLs validated, duplicate SKUs caught across the whole file.</p></div>
+    </div>
+  </section>
+  <section class="section faq">
+    <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Common WooCommerce import problems.</h2></div></div>
+    <details><summary>Why is my WooCommerce product import skipping rows?</summary><p>Most often because a required field is empty, a price is not numeric, or a SKU is duplicated. Check the error rows in the report.</p></details>
+    <details><summary>Can I use an Excel file?</summary><p>Yes — XLSX files are read using SheetJS when online, and CSV works fully offline.</p></details>
+    <details><summary>Will the tool change my category names?</summary><p>No. Only whitespace, encoding and numeric formatting are normalized. Your category values are preserved.</p></details>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

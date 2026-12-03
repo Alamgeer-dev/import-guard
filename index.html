@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ImportGuard — Stop Import Errors Before They Happen</title>
+<meta name="description" content="Validate, diagnose and repair CSV and Excel files before importing into Shopify, WooCommerce, HubSpot, Salesforce or Magento. Free, private, browser-based tools.">
+<meta name="theme-color" content="#070b14">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Home">
+<div id="site-header"></div>
+
+<main>
+  <section class="container hero">
+    <div>
+      <div class="eyebrow">◈ Data import intelligence · Free online tools</div>
+      <h1>Stop import errors<br><span class="gradient">before they happen.</span></h1>
+      <p class="lead">Upload a spreadsheet, choose where it is going, and get a clear diagnosis — missing fields, bad prices, duplicate SKUs, mixed dates — plus a corrected file you can actually import.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="validator.html">Analyze my CSV →</a>
+        <a class="btn" href="tools.html">Explore all tools</a>
+      </div>
+      <div class="trust">
+        <span><b>✓</b> No sign-up required</span>
+        <span><b>✓</b> Files stay in your browser</span>
+        <span><b>✓</b> Corrected file + full report</span>
+      </div>
+    </div>
+    <div class="hero-visual" aria-label="Example import readiness report">
+      <div class="rp-head"><strong>Import readiness report</strong><span>products_export.csv</span></div>
+      <div class="rp-stats">
+        <div class="rp-stat bad"><b>18,420</b><span>Need correction</span></div>
+        <div class="rp-stat good"><b>1,280</b><span>Valid rows</span></div>
+        <div class="rp-stat err"><b>300</b><span>Errors</span></div>
+      </div>
+      <div class="rp-row"><span>Missing product title</span><div class="bar"><i style="width:78%"></i></div><b>320</b></div>
+      <div class="rp-row"><span>Invalid price</span><div class="bar"><i style="width:51%"></i></div><b>210</b></div>
+      <div class="rp-row"><span>Duplicate SKU</span><div class="bar"><i style="width:44%"></i></div><b>180</b></div>
+      <div class="rp-row"><span>Invalid image URL</span><div class="bar"><i style="width:66%"></i></div><b>270</b></div>
+      <div class="rp-row"><span>Missing variant data</span><div class="bar"><i style="width:72%"></i></div><b>300</b></div>
+      <div class="rp-foot"><span>● Diagnostics complete</span><span>Download corrected file ↓</span></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">The problem</div><h2>"Why won't my file import?"</h2>
+        <p>Most tools clean a CSV. ImportGuard answers the actual question: is this file ready for the system you are sending it to, and exactly what will break?</p></div>
+      </div>
+      <div class="grid four">
+        <div class="card"><div class="ic">⌁</div><h3>Shopify rejects it</h3><p>Missing handle, invalid variant price or duplicate SKU — find the exact row before Shopify does.</p></div>
+        <div class="card"><div class="ic">▦</div><h3>Dates changed</h3><p>Five different date formats in one column? We detect and normalize them to ISO.</p></div>
+        <div class="card"><div class="ic">⧉</div><h3>Duplicate customers</h3><p>Catch exact duplicates across emails, IDs and SKUs inside a single file.</p></div>
+        <div class="card"><div class="ic">⇄</div><h3>CRM says no</h3><p>Required fields, emails and phone formats validated against HubSpot or Salesforce rules.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="flagship">
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">Flagship tools</div><h2>Five tools. One clear workflow.</h2>
+        <p>Start with a diagnosis, map the columns, fix the types and repair the encoding. Every tool gives you a downloadable result.</p></div>
+        <a class="btn sm" href="tools.html">View all tools →</a>
+      </div>
+      <div class="grid">
+        <a class="card feature" href="validator.html" style="position:relative"><div class="ic">✚</div><h3>Universal CSV Import Validator</h3>
+          <p>Detect columns, validate required fields, prices, emails, URLs, duplicates and dates for any destination.</p>
+          <div class="meta"><span class="tag">Most used</span><span>CSV · XLSX</span></div></a>
+        <a class="card" href="shopify-csv-validator.html"><div class="ic">◈</div><h3>Shopify Product CSV Validator</h3>
+          <p>Shopify-specific required fields, variants, SKUs, prices and image URLs — checked in one pass.</p>
+          <div class="meta"><span class="tag">Platform</span><span>Shopify</span></div></a>
+        <a class="card" href="column-mapper.html"><div class="ic">⇄</div><h3>CSV Column Mapping Studio</h3>
+          <p>Map old column names to a destination template automatically, preview the result and export.</p>
+          <div class="meta"><span class="tag">Migration</span><span>5 templates</span></div></a>
+        <a class="card" href="data-type-checker.html"><div class="ic">⌗</div><h3>Data Type Checker</h3>
+          <p>Find mixed column types, numbers stored as text and inconsistent date formats — then auto-fix.</p>
+          <div class="meta"><span class="tag">Repair</span><span>Column profiling</span></div></a>
+        <a class="card" href="encoding-repair.html"><div class="ic">⌘</div><h3>Encoding & Formatting Repair</h3>
+          <p>Repair mojibake, BOM marks, stray spaces and broken line endings with a live before/after preview.</p>
+          <div class="meta"><span class="tag">Repair</span><span>UTF-8</span></div></a>
+        <a class="card" href="guides.html"><div class="ic">◎</div><h3>Import Guides</h3>
+          <p>Short, practical guides for the errors people search for most — with the fix attached.</p>
+          <div class="meta"><span class="tag">Resources</span><span>SEO library</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">Platform validators</div><h2>Built for the destination, not just the file.</h2>
+        <p>Each validator uses the field rules of the platform you are importing into, so the report tells you what that system will actually reject.</p></div>
+      </div>
+      <div class="grid">
+        <a class="card" href="shopify-csv-validator.html"><div class="ic">S</div><h3>Shopify</h3><p>Products, variants, SKUs, inventory and image URLs.</p><div class="meta"><span class="tag">Products</span></div></a>
+        <a class="card" href="woocommerce-csv-validator.html"><div class="ic">W</div><h3>WooCommerce</h3><p>Name, SKU, regular price, stock, category and images.</p><div class="meta"><span class="tag">Products</span></div></a>
+        <a class="card" href="hubspot-csv-validator.html"><div class="ic">H</div><h3>HubSpot</h3><p>Contacts: email, first name, last name and phone normalization.</p><div class="meta"><span class="tag">Contacts</span></div></a>
+        <a class="card" href="salesforce-csv-validator.html"><div class="ic">F</div><h3>Salesforce</h3><p>Leads & contacts: last name, company, email and required fields.</p><div class="meta"><span class="tag">CRM</span></div></a>
+        <a class="card" href="magento-csv-validator.html"><div class="ic">M</div><h3>Magento</h3><p>sku, name, price, qty, product type and attribute set.</p><div class="meta"><span class="tag">Products</span></div></a>
+        <a class="card" href="validator.html"><div class="ic">+</div><h3>Generic / any system</h3><p>Universal structural, type and encoding checks for any CSV.</p><div class="meta"><span class="tag">Universal</span></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div><div class="eyebrow">How it works</div><h2>From broken file to clean import in four steps.</h2></div>
+      </div>
+      <div class="grid four">
+        <div class="step"><div class="num">01 / UPLOAD</div><h3>Drop your file</h3><p>CSV, TSV or XLSX. Small and medium files are processed entirely in your browser.</p></div>
+        <div class="step"><div class="num">02 / CHOOSE</div><h3>Pick the destination</h3><p>Shopify, WooCommerce, HubSpot, Salesforce, Magento or a generic import.</p></div>
+        <div class="step"><div class="num">03 / DIAGNOSE</div><h3>Read the report</h3><p>Every issue with the row, column, severity and the value that caused it.</p></div>
+        <div class="step"><div class="num">04 / FIX</div><h3>Download & import</h3><p>Get a corrected CSV plus a full diagnostic report for your team.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container cta-band">
+      <div><div class="eyebrow">Try it now</div><h2>Your file is probably fine.<br>Let's prove it.</h2>
+      <p>No account, no upload to a server, no credit card. The sample file shows the full report in seconds.</p></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn primary" href="validator.html">Open the validator →</a><a class="btn" href="tools.html">Browse tools</a></div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

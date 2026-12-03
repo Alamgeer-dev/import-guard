@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About ImportGuard — Privacy-first data import tools</title>
+<meta name="description" content="Why ImportGuard exists, how it protects your data, and the roadmap from CSV validation to a full migration toolkit.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="About">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / About</div>
+    <div class="eyebrow">About the project</div><h1>Data import intelligence, without the guesswork.</h1>
+    <p>ImportGuard started from a simple observation: people do not want "a CSV cleaner". They want their file to work in the system they are sending it to.</p>
+  </div>
+
+  <section class="section prose" id="privacy" style="border-top:none;padding-top:10px">
+    <h2>Privacy first — technically, not as a slogan.</h2>
+    <p>Every tool on this site parses, analyses and repairs your file inside your browser. There is no upload endpoint, no account and no storage of your data. If SheetJS is available, Excel files are also read locally. The only network request is the optional CDN script for XLSX support.</p>
+    <div class="grid">
+      <div class="card"><div class="ic">⌂</div><h3>Local processing</h3><p>CSV parsing, validation and repair all run in JavaScript on your device.</p></div>
+      <div class="card"><div class="ic">∅</div><h3>No data collection</h3><p>No file contents, row values or reports are transmitted or stored.</p></div>
+      <div class="card"><div class="ic">↓</div><h3>You own the output</h3><p>Corrected files and reports are generated locally and downloaded by you.</p></div>
+    </div>
+  </section>
+
+  <section class="section prose">
+    <h2>The product direction</h2>
+    <p>ImportGuard is the first product in a broader data quality toolkit. The engine is designed so that spreadsheet recovery and migration planning can be added later without turning the site into a random collection of unrelated utilities.</p>
+    <ul>
+      <li><b>Now:</b> CSV/Excel validation, column mapping, type checking, encoding repair, platform profiles.</li>
+      <li><b>Next:</b> Spreadsheet health report, more platform templates, downloadable PDF diagnostics.</li>
+      <li><b>Later:</b> Migration readiness reports, schema comparison and a developer API.</li>
+    </ul>
+    <h2>Built for a worldwide audience</h2>
+    <p>Search intent is global: Shopify sellers, WooCommerce store owners, CRM admins and operations teams all hit the same class of problem. The tools are language-neutral, work offline for CSV, and focus on errors that have a clear, verifiable fix.</p>
+  </section>
+
+  <section class="section prose" id="contact">
+    <h2>Contact &amp; feedback</h2>
+    <p>Found an import rule we missed? Want a validator for another platform? Tell us which file failed and what the destination system said — that is the fastest way to make the tool better.</p>
+    <div class="kv"><div class="k">Feedback</div><div class="v">Use the tool, download the report, and describe the issue you expected to see.</div></div>
+    <div class="kv"><div class="k">Roadmap</div><div class="v">Platform packages, bulk processing, PDF reports, API.</div></div>
+    <div class="kv"><div class="k">Status</div><div class="v">Prototype build — all listed browser tools are functional.</div></div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

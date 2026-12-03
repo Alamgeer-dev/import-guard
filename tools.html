@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Data Import Tools — ImportGuard</title>
+<meta name="description" content="Free browser-based CSV and Excel validation, mapping, repair and import-readiness tools.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / Tools</div>
+    <div class="eyebrow">Tool library</div><h1>Every tool, one job, done properly.</h1>
+    <p>Each page runs in your browser: no uploads, no waiting. Pick the tool that matches your problem — or start with the universal validator if you are not sure.</p>
+  </div>
+  <section class="section" style="border-top:none;padding-top:10px">
+    <div class="grid">
+      <a class="card feature" href="validator.html" style="position:relative"><div class="ic">✚</div><h3>Universal CSV Import Validator</h3><p>Full import preflight for any destination: required fields, types, duplicates, prices, URLs and dates.</p><div class="meta"><span class="tag">Start here</span><span>CSV · XLSX</span></div></a>
+      <a class="card" href="column-mapper.html"><div class="ic">⇄</div><h3>Column Mapping Studio</h3><p>Map source columns to Shopify, WooCommerce, HubSpot, Salesforce or a generic template.</p><div class="meta"><span class="tag">Migration</span></div></a>
+      <a class="card" href="data-type-checker.html"><div class="ic">⌗</div><h3>Data Type Checker</h3><p>Profile columns, find mixed types and numbers stored as text, then export a cleaned file.</p><div class="meta"><span class="tag">Repair</span></div></a>
+      <a class="card" href="encoding-repair.html"><div class="ic">⌘</div><h3>Encoding Repair</h3><p>Fix mojibake, BOM, whitespace and line endings with a live before/after preview.</p><div class="meta"><span class="tag">Repair</span></div></a>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Platform-specific</div><h2>Validators with the rules built in.</h2><p>Same engine, destination-specific field requirements.</p></div></div>
+    <div class="grid">
+      <a class="card" href="shopify-csv-validator.html"><div class="ic">S</div><h3>Shopify CSV Validator</h3><p>Products, variants, SKUs, inventory, images.</p></a>
+      <a class="card" href="woocommerce-csv-validator.html"><div class="ic">W</div><h3>WooCommerce CSV Validator</h3><p>Name, SKU, price, stock, category, images.</p></a>
+      <a class="card" href="hubspot-csv-validator.html"><div class="ic">H</div><h3>HubSpot Import Checker</h3><p>Contacts, emails and required identity fields.</p></a>
+      <a class="card" href="salesforce-csv-validator.html"><div class="ic">F</div><h3>Salesforce CSV Validator</h3><p>Leads and contacts field requirements.</p></a>
+      <a class="card" href="magento-csv-validator.html"><div class="ic">M</div><h3>Magento CSV Validator</h3><p>sku, name, price, qty, product type, attribute set.</p></a>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Coming next</div><h2>The roadmap is public.</h2><p>Planned additions as the platform grows — each one gets its own real functionality, not a renamed page.</p></div></div>
+    <div class="grid four">
+      <div class="card"><div class="ic">◫</div><h3>Excel Health Report</h3><p>One scan, every spreadsheet problem, one-click repairs.</p></div>
+      <div class="card"><div class="ic">⊞</div><h3>Database Schema Comparator</h3><p>Compare two structures before a migration.</p></div>
+      <div class="card"><div class="ic">⤳</div><h3>Migration Readiness Report</h3><p>Field mapping plus data-loss warnings.</p></div>
+      <div class="card"><div class="ic">⌁</div><h3>Developer API</h3><p>Run validation inside your own import pipeline.</p></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

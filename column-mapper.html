@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSV Column Mapping Tool — ImportGuard</title>
+<meta name="description" content="Map old spreadsheet columns to Shopify, WooCommerce, HubSpot, Salesforce or a generic template. Free and private.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-active="Tools">
+<div id="site-header"></div>
+<main class="container">
+  <div class="pagehead"><div class="crumbs"><a href="index.html">Home</a> / <a href="tools.html">Tools</a> / Column mapper</div>
+    <div class="eyebrow">Migration toolkit</div><h1>CSV column mapping studio.</h1>
+    <p><code>Client_Name</code> → <code>Contact Name</code>. <code>Mobile_No</code> → <code>Phone</code>. Upload your old file, pick the destination template and let the tool suggest the mapping — then adjust anything it got wrong.</p>
+  </div>
+  <div data-ig="mapper"></div>
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Use cases</div><h2>When you need a mapper.</h2></div></div>
+    <div class="grid">
+      <div class="card"><div class="ic">⇄</div><h3>Changing CRM</h3><p>Move contact data from one system to another without guessing which field goes where.</p></div>
+      <div class="card"><div class="ic">◈</div><h3>Platform migration</h3><p>Convert a supplier product sheet into a Shopify or WooCommerce-ready structure.</p></div>
+      <div class="card"><div class="ic">⌗</div><h3>System export cleanup</h3><p>Rename cryptic export headers into clear, destination-friendly names.</p></div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/csv-engine.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
