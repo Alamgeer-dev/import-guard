@@ -46,7 +46,7 @@ import { ToastService } from '../core/toast.service';
             <button class="btn" type="button" [disabled]="jobs().length === 0" (click)="refresh()">Refresh</button>
           </div>
           @if (error()) {
-            <div class="result-note" style="border-color:#ff708055;background:#ff70800d">
+            <div class="result-note error">
               <b style="color:var(--red)">Something went wrong.</b> {{ error() }}
             </div>
           }
@@ -105,12 +105,11 @@ import { ToastService } from '../core/toast.service';
   styles: [`
     .pagehead { padding:52px 0 24px; }
     .pagehead h1 { font-size:clamp(32px,4.4vw,48px); line-height:1.08; letter-spacing:-1.8px; margin:13px 0 12px; }
-    .job-card { border:1px solid var(--line); border-radius:18px; background:linear-gradient(155deg,#101a2c,#0b1424); padding:18px; margin-bottom:16px; }
+    .job-card { border:1px solid var(--line); border-radius:18px; background:var(--surface); padding:20px; margin-bottom:16px; box-shadow:var(--shadow-sm); }
     .job-head { display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
     .job-head > div { display:flex; gap:9px; align-items:center; flex-wrap:wrap; }
     .muted { color:var(--dim); font-size:12.5px; }
     .error-line { color:var(--red); font-size:13px; margin:10px 0 0; }
-    .field input[type=file] { background:#091221; border:1px solid var(--line); border-radius:11px; padding:10px 12px; color:var(--muted); width:100%; }
   `]
 })
 export class DashboardPage implements OnDestroy {

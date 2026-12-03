@@ -6,34 +6,36 @@ import { PLATFORMS } from '../core/platforms';
   selector: 'app-home',
   imports: [RouterLink],
   template: `
-    <section class="container hero">
-      <div>
-        <div class="eyebrow">◈ Data import intelligence — free online tools</div>
-        <h1>Stop import errors<br><span class="gradient">before they happen.</span></h1>
-        <p class="lead">Upload a spreadsheet, choose where it is going, and get a clear diagnosis — missing fields, bad prices, duplicate SKUs, mixed dates — plus a corrected file you can actually import.</p>
-        <div class="hero-actions">
-          <a class="btn primary" routerLink="/validator">Analyze my CSV →</a>
-          <a class="btn" routerLink="/tools">Explore all tools</a>
+    <section class="hero-band">
+      <div class="container hero">
+        <div>
+          <div class="eyebrow">◈ Data import intelligence — free online tools</div>
+          <h1>Stop import errors<br><span class="gradient">before they happen.</span></h1>
+          <p class="lead">Upload a spreadsheet, choose where it is going, and get a clear diagnosis — missing fields, bad prices, duplicate SKUs, mixed dates — plus a corrected file you can actually import.</p>
+          <div class="hero-actions">
+            <a class="btn primary" routerLink="/validator">Analyze my CSV →</a>
+            <a class="btn" routerLink="/tools">Explore all tools</a>
+          </div>
+          <div class="trust">
+            <span><b>✓</b> No sign-up required</span>
+            <span><b>✓</b> Small files stay in your browser</span>
+            <span><b>✓</b> Corrected file + full report</span>
+          </div>
         </div>
-        <div class="trust">
-          <span><b>✓</b> No sign-up required</span>
-          <span><b>✓</b> Small files stay in your browser</span>
-          <span><b>✓</b> Corrected file + full report</span>
+        <div class="hero-visual" aria-label="Example import readiness report">
+          <div class="rp-head"><strong>Import readiness report</strong><span>products_export.csv</span></div>
+          <div class="rp-stats">
+            <div class="rp-stat bad"><b>18,420</b><span>Need correction</span></div>
+            <div class="rp-stat good"><b>1,280</b><span>Valid rows</span></div>
+            <div class="rp-stat err"><b>300</b><span>Errors</span></div>
+          </div>
+          <div class="rp-row"><span>Missing product title</span><div class="bar"><i style="width:78%"></i></div><b>320</b></div>
+          <div class="rp-row"><span>Invalid price</span><div class="bar"><i style="width:51%"></i></div><b>210</b></div>
+          <div class="rp-row"><span>Duplicate SKU</span><div class="bar"><i style="width:44%"></i></div><b>180</b></div>
+          <div class="rp-row"><span>Invalid image URL</span><div class="bar"><i style="width:66%"></i></div><b>270</b></div>
+          <div class="rp-row"><span>Missing variant data</span><div class="bar"><i style="width:72%"></i></div><b>300</b></div>
+          <div class="rp-foot"><span>◉ Diagnostics complete</span><span>Download corrected file →</span></div>
         </div>
-      </div>
-      <div class="hero-visual" aria-label="Example import readiness report">
-        <div class="rp-head"><strong>Import readiness report</strong><span>products_export.csv</span></div>
-        <div class="rp-stats">
-          <div class="rp-stat bad"><b>18,420</b><span>Need correction</span></div>
-          <div class="rp-stat good"><b>1,280</b><span>Valid rows</span></div>
-          <div class="rp-stat err"><b>300</b><span>Errors</span></div>
-        </div>
-        <div class="rp-row"><span>Missing product title</span><div class="bar"><i style="width:78%"></i></div><b>320</b></div>
-        <div class="rp-row"><span>Invalid price</span><div class="bar"><i style="width:51%"></i></div><b>210</b></div>
-        <div class="rp-row"><span>Duplicate SKU</span><div class="bar"><i style="width:44%"></i></div><b>180</b></div>
-        <div class="rp-row"><span>Invalid image URL</span><div class="bar"><i style="width:66%"></i></div><b>270</b></div>
-        <div class="rp-row"><span>Missing variant data</span><div class="bar"><i style="width:72%"></i></div><b>300</b></div>
-        <div class="rp-foot"><span>◉ Diagnostics complete</span><span>Download corrected file →</span></div>
       </div>
     </section>
 
@@ -160,9 +162,7 @@ import { PLATFORMS } from '../core/platforms';
     </section>
   `,
   styles: [`
-    .cta-band { display:flex; align-items:center; justify-content:space-between; gap:28px; flex-wrap:wrap; border:1px solid var(--line); border-radius:var(--radius); padding:34px; background:linear-gradient(135deg,#0e1a2c,#12142f); }
     .cta-band h2 { margin:10px 0 8px; }
-    .cta-band p { margin:0; color:var(--muted); max-width:620px; }
   `]
 })
 export class HomePage {

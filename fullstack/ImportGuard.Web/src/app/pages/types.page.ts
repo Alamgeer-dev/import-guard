@@ -41,7 +41,7 @@ import { ToastService } from '../core/toast.service';
           </div>
 
           @if (error()) {
-            <div class="result-note" style="border-color:#ff708055;background:#ff70800d">
+            <div class="result-note error">
               <b style="color:var(--red)">Could not profile this file.</b> {{ error() }}
             </div>
           }

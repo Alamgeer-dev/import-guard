@@ -57,7 +57,7 @@ import { ToastService } from '../core/toast.service';
           <p class="hint">Tip: try the sample first — it deliberately contains errors so you can see how the report works.</p>
 
           @if (error()) {
-            <div class="result-note" style="border-color:#ff708055;background:#ff70800d">
+            <div class="result-note error">
               <b style="color:var(--red)">Could not analyze this file.</b> {{ error() }}
             </div>
           }
@@ -159,7 +159,7 @@ import { ToastService } from '../core/toast.service';
   `,
   styles: [`
     .checklist { list-style:none; padding:0; margin:14px 0 0; }
-    .checklist li { color:var(--muted); font-size:13.5px; padding:8px 0 8px 24px; position:relative; border-top:1px solid #ffffff0a; }
+    .checklist li { color:var(--muted); font-size:13.5px; padding:8px 0 8px 24px; position:relative; border-top:1px solid var(--line); }
     .checklist li:first-child { border-top:0; }
     .checklist li:before { content:"✓"; position:absolute; left:0; color:var(--green); font-weight:800; }
     .note { margin-top:22px; border:1px dashed var(--line); border-radius:14px; padding:14px 16px; color:var(--muted); font-size:13px; }

@@ -10,23 +10,27 @@
       <span>ImportGuard<small>Data import intelligence</small></span>
     </a>
 
-    <nav class="navlinks" [class.open]="menuOpen()">
+    <nav class="navlinks" [class.open]="menuOpen()" aria-label="Primary">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
       <a routerLink="/tools" routerLinkActive="active" (click)="closeMenu()">Tools</a>
       <a routerLink="/guides" routerLinkActive="active" (click)="closeMenu()">Guides</a>
       <a routerLink="/pricing" routerLinkActive="active" (click)="closeMenu()">Pricing</a>
       <a routerLink="/about" routerLinkActive="active" (click)="closeMenu()">About</a>
+      @if (auth.user()) {
+        <a routerLink="/dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+      }
     </nav>
 
     <div class="nav-actions">
       @if (auth.user(); as user) {
-        <a class="btn sm ghost" routerLink="/dashboard">Dashboard</a>
         <button class="btn sm" type="button" (click)="logout()">Sign out</button>
       } @else {
         <a class="btn sm ghost" routerLink="/login">Sign in</a>
         <a class="btn primary sm" routerLink="/register">Start free</a>
       }
-      <button class="menu-toggle" type="button" aria-label="Menu" (click)="toggleMenu()">&#9776;</button>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" [attr.aria-expanded]="menuOpen()" (click)="toggleMenu()">
+        <span></span><span></span><span></span>
+      </button>
     </div>
   </div>
 </div>
@@ -51,7 +55,7 @@
         <p style="margin-top:14px;max-width:310px">Diagnose, fix and validate your data before it breaks an import. Built for teams who would rather solve the problem than read another error message.</p>
       </div>
       <div>
-        <h4>Tools</h4>
+        <p class="foothead">Tools</p>
         <a routerLink="/validator">Universal validator</a>
         <a routerLink="/shopify-csv-validator">Shopify validator</a>
         <a routerLink="/column-mapper">Column mapper</a>
@@ -59,14 +63,14 @@
         <a routerLink="/encoding-repair">Encoding repair</a>
       </div>
       <div>
-        <h4>Resources</h4>
+        <p class="foothead">Resources</p>
         <a routerLink="/guides">Import guides</a>
         <a routerLink="/tools">All tools</a>
         <a routerLink="/dashboard">Bulk jobs</a>
         <a routerLink="/pricing">Pricing</a>
       </div>
       <div>
-        <h4>Company</h4>
+        <p class="foothead">Company</p>
         <a routerLink="/about">About</a>
         <a routerLink="/about">Privacy first</a>
         <a routerLink="/about">Contact</a>
