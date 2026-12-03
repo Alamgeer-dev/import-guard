@@ -43,6 +43,22 @@ const SCHEMA = `
 
   CREATE INDEX IF NOT EXISTS idx_jobs_user ON jobs(user_id);
   CREATE INDEX IF NOT EXISTS idx_job_files_job ON job_files(job_id);
+
+  CREATE TABLE IF NOT EXISTS file_blobs (
+    id             TEXT PRIMARY KEY,
+    content_type   TEXT,
+    size           INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS file_chunks (
+    blob_id        TEXT NOT NULL,
+    seq            INTEGER NOT NULL,
+    data           BLOB NOT NULL,
+    PRIMARY KEY (blob_id, seq)
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_file_chunks_blob ON file_chunks(blob_id);
 `;
 
 const now = () => new Date().toISOString();

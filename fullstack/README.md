@@ -6,7 +6,7 @@ A full-stack version of the ImportGuard data import and validation toolkit.
 - **Backend:** Hono.js — one route module that runs on Node, Vercel Functions and Cloudflare Workers
 - **Local data:** SQLite via Node's built-in `node:sqlite` + files under `backend/App_Data`
 - **Vercel data:** Postgres (`DATABASE_URL`/`POSTGRES_URL`) + Vercel Blob (`BLOB_READ_WRITE_TOKEN`)
-- **Cloudflare data:** D1 (`DB` binding) + R2 (`BUCKET` binding)
+- **Cloudflare data:** D1 (`DB` binding) for records and temporary job files; R2 (`BUCKET`) optional
 - **Auth:** JWT bearer tokens; passwords hashed with PBKDF2-SHA256 through Web Crypto
 - **Bulk jobs:** queued work runs in the background (`waitUntil` on serverless platforms)
 
@@ -27,11 +27,11 @@ fullstack/
       engine.js            CSV parser, profiles, diagnostics, mapper, type checker, encoding repair
       index.js             local Node entry (SQLite + filesystem)
       vercel-app.js        Vercel entry (Postgres + Vercel Blob)
-      worker.js            Cloudflare Workers entry (D1 + R2)
+      worker.js            Cloudflare Workers entry (D1, optional R2)
       db/                  sqlite.js, postgres.js, d1.js
-      storage/             fs.js, blob.js, r2.js
+      storage/             fs.js, blob.js, r2.js, d1.js
     migrations/0001_init.sql   D1 schema
-    wrangler.toml          Cloudflare Worker config (D1 + R2 bindings)
+    wrangler.toml          Cloudflare Worker config (D1 required, R2 optional)
     scripts/smoke.mjs      end-to-end API test
   ImportGuard.Web/         Angular app
   scripts/
@@ -121,9 +121,11 @@ Two projects: a **Worker** for the API and a **Pages** project for the frontend.
 calls the Worker cross-origin with Bearer tokens, so no cookies or CORS allowlist is needed
 (the API reflects any origin).
 
-### 1. Worker (Hono API, D1 + R2)
+### 1. Worker (Hono API, D1)
 
-The fastest path is one CLI deploy from a machine that is logged in to Cloudflare:
+The fastest path is one CLI deploy from a machine that is logged in to Cloudflare.
+**No R2 bucket or credit card is required** — temporary job files are stored in D1 by
+default (R2 is optional, see below):
 
 ```powershell
 cd fullstack/backend
@@ -131,9 +133,9 @@ npm install
 npx wrangler login
 
 npx wrangler d1 create importguard
-# Copy the printed database_id into wrangler.toml (replace REPLACE_WITH_YOUR_D1_DATABASE_ID)
+# This repo already has a database_id in wrangler.toml; if you create your own
+# database, replace it with the printed ID.
 
-npx wrangler r2 bucket create importguard-files
 npx wrangler d1 migrations apply importguard --remote
 npx wrangler secret put JWT_SECRET
 npx wrangler deploy
@@ -144,14 +146,28 @@ Note the deployed URL, for example `https://importguard-api.<subdomain>.workers.
 For **GitHub auto-deploy** (Workers Builds): Cloudflare Dashboard → **Workers & Pages →
 Create → Connect to Git**, choose the repository, set the root directory to
 `fullstack/backend`, build command `npm install`, deploy command `npx wrangler deploy`.
-Before the first build, replace `REPLACE_WITH_YOUR_D1_DATABASE_ID` in
-`fullstack/backend/wrangler.toml` with the real D1 ID and commit it — Workers Builds runs
-`wrangler deploy`, which rejects the placeholder. Add the D1 (`DB`) and R2 (`BUCKET`)
-bindings and the `JWT_SECRET` secret in the Worker settings, then run the remote D1
+Before the first build, make sure `fullstack/backend/wrangler.toml` points at your D1
+database (`database_id`) and commit it — Workers Builds runs `wrangler deploy`, which
+rejects a placeholder or a missing database. Add the D1 (`DB`) binding and the
+`JWT_SECRET` secret in the Worker settings (R2 is not required), then run the remote D1
 migration once (`npx wrangler d1 migrations apply importguard --remote`).
 
-> Large bulk jobs (up to 50 MB) can exceed the Workers **free-plan** CPU limit. Use the Pro
-> plan for heavy bulk uploads; the tools and modest jobs work on the free plan.
+### File storage: D1 by default, R2 optional
+
+Bulk job files are kept in the `file_blobs` / `file_chunks` D1 tables and deleted after
+`RETENTION_HOURS`. D1 caps a single BLOB/row at 2 MB, so files are split into 1.5 MB
+chunks. This is plenty for the Free plan (5 files / 5 MB per job) and works without a card.
+
+If you later enable billing and want R2 instead, create the bucket and uncomment the
+`[[r2_buckets]]` block in `wrangler.toml`; the Worker automatically uses R2 when a
+`BUCKET` binding is present:
+
+```powershell
+npx wrangler r2 bucket create importguard-files
+```
+
+> Large bulk jobs (up to 50 MB) can exceed the Workers **free-plan** request/CPU limits.
+> Use the Pro plan for heavy bulk uploads; the tools and modest jobs work on the free plan.
 
 ### 2. Pages (Angular frontend)
 
@@ -231,4 +247,5 @@ plan (`Free` / `Pro`).
 - Register/login issues a JWT; bulk job creation queues files, the worker writes
   corrected/report CSV, and downloads use the bearer token.
 - The full smoke test passes against the local Node API and against a Cloudflare Worker
-  running on local D1 + R2 (`wrangler dev`).
+  running on local D1 with D1-backed file storage (`wrangler dev`), and with R2 when a
+  bucket binding is present.

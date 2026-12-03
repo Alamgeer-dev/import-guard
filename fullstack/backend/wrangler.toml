@@ -23,7 +23,10 @@ binding = "DB"
 database_name = "importguard"
 database_id = "6614eafc-c954-4bcf-8e75-c943377d201d"
 
-# Created with: npx wrangler r2 bucket create importguard-files
-[[r2_buckets]]
-binding = "BUCKET"
-bucket_name = "importguard-files"
+# R2 is OPTIONAL. R2 requires billing to be enabled even on the free tier, so
+# the Worker falls back to D1-backed file storage when no BUCKET binding exists.
+# To use R2 instead, create the bucket and uncomment the block below:
+#   npx wrangler r2 bucket create importguard-files
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "importguard-files"

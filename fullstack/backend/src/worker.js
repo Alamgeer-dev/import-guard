@@ -8,6 +8,7 @@
 import { createApp } from './app.js';
 import { createD1Db } from './db/d1.js';
 import { createR2Storage } from './storage/r2.js';
+import { createD1Storage } from './storage/d1.js';
 
 function configFromEnv(env) {
   return {
@@ -37,7 +38,7 @@ export default {
     }
     await schemaReady;
 
-    const storage = createR2Storage(env.BUCKET);
+    const storage = env.BUCKET ? createR2Storage(env.BUCKET) : createD1Storage(env.DB);
 
     // Build per request so background work uses this request's waitUntil.
     const app = createApp({
