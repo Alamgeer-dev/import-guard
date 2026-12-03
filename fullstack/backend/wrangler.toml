@@ -1,7 +1,7 @@
 # ImportGuard API — Cloudflare Worker
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
 
-name = "importguard-api"
+name = "import-guard"
 main = "src/worker.js"
 compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
