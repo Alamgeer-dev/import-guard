@@ -213,7 +213,10 @@ export function getPostgresDb() {
     const connectionString = process.env.DATABASE_URL
       || process.env.POSTGRES_URL
       || process.env.POSTGRES_PRISMA_URL;
-    cached = createPostgresDb(connectionString);
+    cached = createPostgresDb(connectionString).catch((err) => {
+      cached = null;
+      throw err;
+    });
   }
   return cached;
 }

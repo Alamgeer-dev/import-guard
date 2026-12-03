@@ -22,24 +22,20 @@ function configFromEnv(env) {
   };
 }
 
-let appPromise = null;
-
 export default {
   async fetch(request, env, ctx) {
-    if (!appPromise) {
-      appPromise = (async () => {
-        const db = createD1Db(env.DB);
-        await db.ensureSchema();
-        const storage = createR2Storage(env.BUCKET);
-        return createApp({
-          db,
-          storage,
-          config: configFromEnv(env),
-          background: (promise) => ctx.waitUntil(promise.catch(() => {})),
-        });
-      })();
-    }
-    const app = await appPromise;
+    const db = createD1Db(env.DB);
+    await db.ensureSchema();
+    const storage = createR2Storage(env.BUCKET);
+
+    // Build per request so background work uses this request's waitUntil.
+    const app = createApp({
+      db,
+      storage,
+      config: configFromEnv(env),
+      background: (promise) => ctx.waitUntil(promise.catch(() => {})),
+    });
+
     return app.fetch(request, env, ctx);
   },
 };

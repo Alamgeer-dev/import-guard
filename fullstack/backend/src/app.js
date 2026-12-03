@@ -321,6 +321,11 @@ export function createApp({ db, storage, config = {}, background } = {}) {
 
   app.notFound((c) => c.json({ message: 'Not found.' }, 404));
   app.onError((err, c) => {
+    const message = err?.message || String(err);
+    if (/No database configured|DATABASE_URL|POSTGRES_URL/i.test(message)) {
+      console.error('Database is not configured:', message);
+      return c.json({ message: 'The database is not configured for this deployment.' }, 503);
+    }
     console.error('Unhandled API error:', err);
     return c.json({ message: 'Unexpected server error.' }, 500);
   });
