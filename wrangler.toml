@@ -26,7 +26,7 @@ RETENTION_HOURS = "24"
 [[d1_databases]]
 binding = "DB"
 database_name = "importguard"
-database_id = "6614eafc-c954-4bcf-8e75-c943377d201d"
+database_id = "f0ea88f6-439a-48ae-a7fe-6e294fb9cb7e"
 
 # R2 is OPTIONAL. Temporary job files are stored in D1 by default, so no R2
 # bucket or billing is required. To use R2, create the bucket and uncomment:
