@@ -1,0 +1,36 @@
+# Cloudflare Worker config when the Workers Builds project root is the repository
+# root (the default). `wrangler deploy` reads this file and skips framework
+# auto-detection, so the build no longer fails with
+# "The detected framework (Hono) cannot be automatically configured."
+#
+# The same Worker also has a standalone config in fullstack/backend/wrangler.toml.
+# Either root works; this one matches a project whose root directory is the repo.
+
+name = "import-guard"
+main = "fullstack/backend/src/worker.js"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+workers_dev = true
+
+[vars]
+JWT_EXPIRY_DAYS = "7"
+ANON_TEXT_LIMIT = "1000000"
+FREE_MAX_FILES = "5"
+FREE_MAX_BYTES = "5000000"
+PRO_MAX_FILES = "50"
+PRO_MAX_BYTES = "50000000"
+RETENTION_HOURS = "24"
+
+# Created with: npx wrangler d1 create importguard
+[[d1_databases]]
+binding = "DB"
+database_name = "importguard"
+database_id = "6614eafc-c954-4bcf-8e75-c943377d201d"
+
+# R2 is OPTIONAL. Temporary job files are stored in D1 by default, so no R2
+# bucket or billing is required. To use R2, create the bucket and uncomment:
+#   npx wrangler r2 bucket create importguard-files
+# [[r2_buckets]]
+# binding = "BUCKET"
+# bucket_name = "importguard-files"
