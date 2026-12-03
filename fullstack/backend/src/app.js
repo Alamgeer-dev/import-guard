@@ -99,9 +99,44 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     maxAge: 86400,
   }));
 
+  /* ---------------- web interface ---------------- */
+  // Serve the main HTML interface page
+  app.get('/', (c) => {
+    // Return the index.html content - in production this would be read from disk
+    // For now, show the API info with instructions
+    return c.html(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ImportGuard — Web Interface</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2rem; padding: 1rem; }
+    .api-info { background: #f0f2f5; padding: 1rem; border-radius: 8px; margin: 1rem 0; }
+    .endpoint { word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>ImportGuard</h1>
+  <div class="api-info">
+    <strong>API is running.</strong><br>
+    The full web interface is not deployed yet.<br>
+    <a href="/api">API Documentation</a>
+  </div>
+  <h2>API Endpoints</h2>
+  <pre class="endpoint">${JSON.stringify({
+    service: 'ImportGuard API (Hono)',
+    status: 'ok',
+    endpoints: ['/api/auth', '/api/tools', '/api/jobs'],
+    web: 'Deploy Angular frontend to see web interface'
+  }, null, 2)}</pre>
+</body>
+</html>`);
+  });
+
   /* ---------------- health ---------------- */
 
-  app.get('/', (c) => c.json({
+  app.get('/api', (c) => c.json({
     service: 'ImportGuard API (Hono)',
     status: 'ok',
     storage: storage?.driver || 'unknown',
