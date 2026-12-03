@@ -4,6 +4,7 @@ import { authGuard } from './core/auth.guard';
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./pages/home.page').then(m => m.HomePage), title: 'ImportGuard — Stop Import Errors Before They Happen' },
   { path: 'tools', loadComponent: () => import('./pages/tools.page').then(m => m.ToolsPage), title: 'Free Data Import Tools — ImportGuard' },
+  { path: 'tools.html', redirectTo: '/tools' },
   { path: 'validator', loadComponent: () => import('./pages/validator.page').then(m => m.ValidatorPage), data: { platform: 'generic' }, title: 'Universal CSV Import Validator — ImportGuard' },
   { path: 'shopify-csv-validator', loadComponent: () => import('./pages/validator.page').then(m => m.ValidatorPage), data: { platform: 'shopify' }, title: 'Shopify Product CSV Validator — ImportGuard' },
   { path: 'woocommerce-csv-validator', loadComponent: () => import('./pages/validator.page').then(m => m.ValidatorPage), data: { platform: 'woocommerce' }, title: 'WooCommerce CSV Import Validator — ImportGuard' },
