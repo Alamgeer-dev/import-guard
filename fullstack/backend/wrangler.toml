@@ -21,7 +21,7 @@ RETENTION_HOURS = "24"
 [[d1_databases]]
 binding = "DB"
 database_name = "importguard"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "6614eafc-c954-4bcf-8e75-c943377d201d"
 
 # Created with: npx wrangler r2 bucket create importguard-files
 [[r2_buckets]]
