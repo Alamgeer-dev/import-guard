@@ -63,15 +63,15 @@ import { RouterLink } from '@angular/router';
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" id="faq">
       <div class="container" style="max-width:860px">
         <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>Frequently asked questions.</h2></div></div>
         <div class="faq">
-          <details open><summary>Is my file uploaded to a server?</summary><p>In this full-stack build, single-file tools send the file text to your own Hono.js API on localhost. Bulk jobs store files temporarily on that API. The static ImportGuard build processes everything in the browser. Either way, nothing goes to a third party.</p></details>
+          <details open><summary>Is my file uploaded to a server?</summary><p>Single-file tools send the file text to the ImportGuard API so it can be validated. Bulk jobs store files temporarily in the ImportGuard database until they expire. The static ImportGuard build processes everything in the browser. Either way, nothing is sent to a third party.</p></details>
           <details><summary>Which platforms are supported?</summary><p>Shopify, WooCommerce, HubSpot, Salesforce and Magento have destination profiles, plus a generic profile for any other CSV.</p></details>
           <details><summary>Does it support Excel files?</summary><p>The API accepts CSV and TSV text. Convert XLSX to CSV first, or use the static build which includes SheetJS for XLSX import.</p></details>
           <details><summary>What does the readiness score mean?</summary><p>It is 100% minus the share of rows with at least one error, rounded. A file with 0 errors scores 100%. Warnings do not reduce the score.</p></details>
-          <details><summary>Do you store my data?</summary><p>Bulk job files are written to App_Data/jobs and removed by the cleanup worker after 24 hours. The single-file endpoints do not persist anything.</p></details>
+          <details><summary>Do you store my data?</summary><p>Bulk job files are stored temporarily and removed by the cleanup process after 24 hours. The single-file endpoints do not persist anything.</p></details>
         </div>
       </div>
     </section>

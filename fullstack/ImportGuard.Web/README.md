@@ -17,10 +17,20 @@ npm install --legacy-peer-deps
 npm start
 ```
 
-Open `http://localhost:4200`. Production build:
+Open `http://localhost:4200`. Production build (writes `config.js` with an empty,
+same-origin API base, builds Angular, and creates the SPA `index.html`):
+
+```powershell
+npm run build:deploy
+```
+
+The repository root builds and deploys the app together with the Hono API as one
+Cloudflare Worker:
 
 ```powershell
 npm run build
+npm run deploy
 ```
 
-See the [root README](../README.md) for architecture, configuration and the full API surface.
+See the [full-stack README](../README.md) for Cloudflare deployment, configuration
+and the full API surface.

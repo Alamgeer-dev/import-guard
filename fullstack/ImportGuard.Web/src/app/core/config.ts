@@ -8,11 +8,11 @@ declare global {
  * Resolve the API origin for the current deployment.
  *
  * Priority:
- * 1. `window.__IG_API_BASE__` written by `scripts/write-config.mjs` at build time
- *    (Cloudflare Pages sets it to the Workers URL).
+ * 1. `window.__IG_API_BASE__` written by `scripts/write-config.mjs` at build
+ *    time (normally empty for the single-Worker deployment).
  * 2. Local development falls back to the Hono dev server.
- * 3. Everywhere else uses same-origin `/api` (Vercel serves the API function
- *    from the same deployment).
+ * 3. Everywhere else uses same-origin `/api`, because the Worker serves both
+ *    the Angular app and the API.
  */
 function resolveApiBase(): string {
   if (typeof window !== 'undefined') {

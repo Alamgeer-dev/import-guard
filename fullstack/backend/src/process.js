@@ -1,5 +1,5 @@
 /* Shared background work: job processing and temporary-file cleanup.
- * Uses only the injected db + storage adapters, so it runs on Node, Vercel and
+ * Uses only the injected db + storage adapters, so it runs on local Node and
  * Cloudflare Workers.
  */
 import { analyze, stringify, table } from './engine.js';

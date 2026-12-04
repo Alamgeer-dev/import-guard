@@ -3,9 +3,26 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "ImportGuard static site plus full-stack Angular + Hono.js deployment.",
+  "description": "ImportGuard — Angular front end and Hono API deployed together as a single Cloudflare Worker.",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "install:web": "npm --prefix fullstack/ImportGuard.Web install --legacy-peer-deps --no-audit --no-fund",
+    "build:web": "npm --prefix fullstack/ImportGuard.Web run build:deploy",
+    "build": "npm run install:web && npm run build:web",
+    "deploy": "npm run build && wrangler deploy",
+    "dev:worker": "wrangler dev",
+    "dev:api": "npm --prefix fullstack/backend start",
+    "dev:web": "npm --prefix fullstack/ImportGuard.Web start",
+    "smoke": "npm --prefix fullstack/backend run smoke",
+    "cf:migrate:local": "wrangler d1 migrations apply importguard --local",
+    "cf:migrate:remote": "wrangler d1 migrations apply importguard --remote"
+  },
   "dependencies": {
-    "@hono/node-server": "^2.1.11",
     "hono": "^4.13.23"
+  },
+  "devDependencies": {
+    "wrangler": "^4.30.0"
   }
 }

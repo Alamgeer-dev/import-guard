@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Angular's server output mode emits `index.csr.html` for client-rendered
- * routes. Static hosts (Vercel, Cloudflare Pages) need `index.html`.
+ * routes. Cloudflare Workers Assets needs `index.html` as the SPA shell.
  */
 const browserDir = new URL('../dist/ImportGuard.Web/browser/', import.meta.url);
 const csr = fileURLToPath(new URL('index.csr.html', browserDir));

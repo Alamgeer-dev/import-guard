@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "ImportGuard bulk CSV validation API built with Hono.js. Runs locally on Node, on Vercel Functions with Postgres + Blob, and on Cloudflare Workers with D1 (R2 optional).",
+  "description": "ImportGuard bulk CSV validation API built with Hono.js. Runs locally on Node and in production as a Cloudflare Worker with D1 (R2 optional).",
   "engineStrict": true,
   "engines": {
     "node": ">=22.13.0"

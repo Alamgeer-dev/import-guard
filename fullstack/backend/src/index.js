@@ -25,3 +25,22 @@ const config = {
 
 const db = createSqliteDb({ dbPath: process.env.DB_PATH });
 const storage = createFsStorage();
+
+const app = createApp({
+  db,
+  storage,
+  config,
+  background: (promise) => { promise.catch((err) => console.error('Background task failed:', err)); },
+});
+
+const retentionHours = Number(process.env.RETENTION_HOURS || 24);
+const cleanupTimer = setInterval(() => {
+  runCleanup({ db, storage, retentionHours }).catch(() => { /* best effort */ });
+}, 60 * 60 * 1000);
+cleanupTimer.unref?.();
+
+serve({ fetch: app.fetch, port: PORT }, (info) => {
+  console.log(`ImportGuard API listening on http://localhost:${info.port}`);
+});
+
+export default app;

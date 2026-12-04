@@ -53,16 +53,15 @@ All processing happens in the browser; no file contents are uploaded.
 
 ## Full-stack version
 
-A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a portable Hono.js API that runs on Node locally, Vercel Functions (Postgres + Blob) and Cloudflare Workers (D1, with optional R2). See [`fullstack/README.md`](fullstack/README.md) for deployment steps.
+A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a Hono.js API on the back end. Both deploy together as **one Cloudflare Worker**: Workers Assets serve the Angular build, `/api/*` serves the Hono routes, and D1 stores accounts, jobs and temporary files (R2 is optional).
 
-- **Vercel (live):** <https://import-guard-omega.vercel.app/> — the Angular app and anonymous tools are live; register/login and bulk jobs turn on once Postgres and Blob are connected in the Vercel project.
-- **Cloudflare:** Worker + D1 for the API (temporary files live in D1 by default, so **R2 is optional**), Pages for the front end (see `fullstack/README.md`).
+```powershell
+npx wrangler d1 migrations apply importguard --remote
+npx wrangler secret put JWT_SECRET
+npm run deploy   # builds the Angular app, then runs wrangler deploy
+```
 
-The repository root also has a `wrangler.toml` that points `wrangler deploy` at
-`fullstack/backend/src/worker.js`. It exists so a Workers Builds project whose **root
-directory is the repository root** deploys without the "detected framework (Hono) cannot be
-automatically configured" error. A project rooted at `fullstack/backend` uses that
-folder's own `wrangler.toml` instead; both configs describe the same Worker.
+See [`fullstack/README.md`](fullstack/README.md) for the full Cloudflare deployment steps, local development, and the API surface.
 
 ## Planned (from the research document)
 

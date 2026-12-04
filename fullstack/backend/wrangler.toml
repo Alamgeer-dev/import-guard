@@ -1,5 +1,7 @@
-# ImportGuard API — Cloudflare Worker
-# Docs: https://developers.cloudflare.com/workers/wrangler/configuration/
+# ImportGuard Worker config for deploys started from fullstack/backend.
+# The repository-root wrangler.toml is the canonical config used by Workers
+# Builds. This copy exists so `wrangler dev`/`wrangler deploy` also work from
+# this folder; both point at the same Worker, D1 database and Angular assets.
 
 name = "import-guard"
 main = "src/worker.js"
@@ -7,6 +9,12 @@ compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = true
+
+[assets]
+directory = "../ImportGuard.Web/dist/ImportGuard.Web/browser"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api", "/api/*"]
 
 [vars]
 JWT_EXPIRY_DAYS = "7"
@@ -21,7 +29,8 @@ RETENTION_HOURS = "24"
 [[d1_databases]]
 binding = "DB"
 database_name = "importguard"
-database_id = "6614eafc-c954-4bcf-8e75-c943377d201d"
+database_id = "f0ea88f6-439a-48ae-a7fe-6e294fb9cb7e"
+migrations_dir = "migrations"
 
 # R2 is OPTIONAL. R2 requires billing to be enabled even on the free tier, so
 # the Worker falls back to D1-backed file storage when no BUCKET binding exists.

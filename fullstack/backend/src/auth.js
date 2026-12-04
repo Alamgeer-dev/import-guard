@@ -1,7 +1,7 @@
 /* Authentication helpers built on the Web Crypto API.
  *
- * Web Crypto is available in Node 20+, Vercel Functions and Cloudflare
- * Workers, so the same code runs on every target. Password hashes use
+ * Web Crypto is available in Node 20+ and Cloudflare Workers, so the same code
+ * runs locally and in production. Password hashes use
  * PBKDF2-SHA256 (scrypt is not available on Workers). Legacy scrypt hashes
  * created by earlier local builds are still accepted on Node.
  */

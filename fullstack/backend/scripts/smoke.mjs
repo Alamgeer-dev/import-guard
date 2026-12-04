@@ -18,7 +18,7 @@ function log(step) {
 
 async function health() {
   try {
-    const res = await fetch(`${base}/`);
+    const res = await fetch(`${base}/api`);
     if (!res.ok) return false;
     const body = await res.json();
     return body.status === 'ok';
