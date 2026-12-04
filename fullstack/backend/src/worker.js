@@ -51,6 +51,7 @@ function configFromEnv(env) {
   return {
     jwtSecret: env.JWT_SECRET,
     jwtExpiryDays: env.JWT_EXPIRY_DAYS,
+    googleClientId: env.GOOGLE_CLIENT_ID,
     anonTextLimit: env.ANON_TEXT_LIMIT,
     freeMaxFiles: env.FREE_MAX_FILES,
     freeMaxBytes: env.FREE_MAX_BYTES,

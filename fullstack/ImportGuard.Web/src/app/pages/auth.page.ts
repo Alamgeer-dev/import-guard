@@ -1,7 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, ElementRef, NgZone, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../core/auth.service';
+import { GoogleCredentialResponse, loadGoogleIdentityScript } from '../core/google-identity';
 import { ToastService } from '../core/toast.service';
 
 @Component({
@@ -31,6 +33,11 @@ import { ToastService } from '../core/toast.service';
           <div class="eyebrow">{{ mode() === 'login' ? 'Welcome back' : 'Create an account' }}</div>
           <h1>{{ mode() === 'login' ? 'Sign in to ImportGuard' : 'Start validating in bulk' }}</h1>
           <p class="sub">{{ mode() === 'login' ? 'Access your bulk jobs and download history.' : 'Free plan: 5 files and 5 MB per bulk job. No card required.' }}</p>
+
+          <div class="google-block" [class.hidden]="!googleEnabled()">
+            <div #googleButton class="google-button" aria-label="Continue with Google"></div>
+            <div class="auth-divider"><span>{{ mode() === 'login' ? 'or sign in with email' : 'or sign up with email' }}</span></div>
+          </div>
 
           <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="on">
             <div class="field">
@@ -92,6 +99,12 @@ import { ToastService } from '../core/toast.service';
     .auth-card { width:100%; max-width:490px; justify-self:end; border:1px solid var(--line); border-radius:26px; background:var(--surface); padding:38px; box-shadow:var(--shadow-md); display:flex; flex-direction:column; justify-content:center; }
     .auth-card h1 { font-size:29px; letter-spacing:-1.1px; margin:10px 0 8px; line-height:1.15; }
     .auth-card form { margin-top:22px; }
+    .google-block { margin-top:22px; }
+    .google-button { display:flex; justify-content:center; min-height:44px; }
+    .google-button > div { width:100% !important; }
+    .google-button iframe { margin:0 auto; }
+    .auth-divider { display:flex; align-items:center; gap:12px; margin:18px 0 0; color:var(--dim); font-size:12px; font-weight:600; }
+    .auth-divider:before,.auth-divider:after { content:""; flex:1; height:1px; background:var(--line); }
     .error-text { color:var(--red); font-size:12px; display:block; margin-top:5px; }
     .switch { color:var(--muted); font-size:13.5px; margin:20px 0 0; }
     .switch a { color:var(--primary); font-weight:700; }
@@ -113,12 +126,15 @@ export class AuthPage {
   readonly mode = signal<'login' | 'register'>('login');
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly googleEnabled = signal(false);
 
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
+  private readonly zone = inject(NgZone);
+  private readonly googleButton = viewChild<ElementRef<HTMLDivElement>>('googleButton');
 
   readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -130,6 +146,69 @@ export class AuthPage {
       this.mode.set(data['mode'] === 'register' ? 'register' : 'login');
     });
     if (this.auth.token()) this.router.navigateByUrl('/dashboard');
+
+    afterNextRender(() => { void this.setupGoogle(); });
+  }
+
+  /**
+   * Render Google's button only when the Worker has a GOOGLE_CLIENT_ID.
+   * Without one the email/password form remains the only sign-in method.
+   */
+  private async setupGoogle(): Promise<void> {
+    try {
+      const config = await firstValueFrom(this.auth.googleConfig());
+      if (!config.enabled || !config.clientId) return;
+
+      await loadGoogleIdentityScript();
+      const api = window.google?.accounts?.id;
+      const container = this.googleButton()?.nativeElement;
+      if (!api || !container) return;
+
+      api.initialize({
+        client_id: config.clientId,
+        callback: response => this.zone.run(() => this.handleGoogleCredential(response)),
+        ux_mode: 'popup',
+      });
+
+      this.googleEnabled.set(true);
+      requestAnimationFrame(() => {
+        const el = this.googleButton()?.nativeElement;
+        if (!el) return;
+        api.renderButton(el, {
+          type: 'standard',
+          theme: 'outline',
+          size: 'large',
+          text: 'continue_with',
+          shape: 'pill',
+          logo_alignment: 'left',
+          width: Math.max(200, Math.min(400, Math.floor(el.clientWidth || 320))),
+        });
+      });
+    } catch {
+      // Keep the email/password path working if Google is unavailable.
+      this.googleEnabled.set(false);
+    }
+  }
+
+  private handleGoogleCredential(response: GoogleCredentialResponse): void {
+    if (!response?.credential) {
+      this.error.set('Google sign-in was cancelled.');
+      return;
+    }
+
+    this.busy.set(true);
+    this.error.set('');
+    this.auth.loginWithGoogle(response.credential).subscribe({
+      next: user => {
+        this.busy.set(false);
+        this.toast.show(`Signed in as ${user.email} · ${user.plan} plan`);
+        this.router.navigateByUrl('/dashboard');
+      },
+      error: err => {
+        this.busy.set(false);
+        this.error.set(this.apiError(err));
+      }
+    });
   }
 
   submit(): void {

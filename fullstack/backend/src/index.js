@@ -15,6 +15,7 @@ const PORT = Number(process.env.PORT || 5080);
 const config = {
   jwtSecret: process.env.JWT_SECRET || 'importguard-dev-secret-change-me',
   jwtExpiryDays: process.env.JWT_EXPIRY_DAYS,
+  googleClientId: process.env.GOOGLE_CLIENT_ID,
   anonTextLimit: process.env.ANON_TEXT_LIMIT,
   freeMaxFiles: process.env.FREE_MAX_FILES,
   freeMaxBytes: process.env.FREE_MAX_BYTES,

@@ -29,12 +29,14 @@ import {
   verifyPassword,
 } from './auth.js';
 import { runCleanup, runJob } from './process.js';
+import { verifyGoogleIdToken } from './google.js';
 
 const encoder = new TextEncoder();
 
 const DEFAULTS = {
   jwtSecret: 'importguard-dev-secret-change-me',
   jwtExpiryDays: 7,
+  googleClientId: '',
   anonTextLimit: 1_000_000,
   freeMaxFiles: 5,
   freeMaxBytes: 5_000_000,
@@ -115,6 +117,48 @@ export function createApp({ db, storage, config = {}, background } = {}) {
   app.get('/api', health);
 
   /* ---------------- auth ---------------- */
+
+  app.get('/api/auth/google/config', (c) => c.json({
+    enabled: Boolean(cfg.googleClientId),
+    clientId: cfg.googleClientId || null,
+  }));
+
+  app.post('/api/auth/google', async (c) => {
+    if (!cfg.googleClientId) {
+      return c.json({ message: 'Google sign-in is not configured for this deployment.' }, 503);
+    }
+
+    const body = await readJson(c);
+    if (!body) return c.json({ message: 'Invalid request body.' }, 400);
+
+    const profile = await verifyGoogleIdToken(body.credential, cfg.googleClientId);
+    if (!profile || !validEmail(profile.email)) {
+      return c.json({ message: 'Google sign-in could not be verified. Please try again.' }, 401);
+    }
+
+    let user = await db.findUserByEmail(profile.email);
+    if (!user) {
+      // The users table requires a password hash. Google accounts never use
+      // this value, so store a hash of random, discarded data.
+      const randomPassword = `${globalThis.crypto.randomUUID()}-${Date.now()}`;
+      const { hash, salt } = await hashPassword(randomPassword);
+      try {
+        user = await db.createUser({
+          email: profile.email,
+          passwordHash: hash,
+          passwordSalt: salt,
+        });
+      } catch {
+        // Another request may have created the account in the meantime.
+        user = await db.findUserByEmail(profile.email);
+      }
+    }
+
+    if (!user) return c.json({ message: 'Could not create your account. Please try again.' }, 500);
+
+    const token = await signToken(user, authConfig);
+    return c.json({ token, email: user.email, plan: user.plan });
+  });
 
   app.post('/api/auth/register', async (c) => {
     const body = await readJson(c);

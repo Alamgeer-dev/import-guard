@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { API_BASE, AuthUser } from './config';
+import { API_BASE, AuthUser, GoogleAuthConfig } from './config';
 
 const STORAGE_KEY = 'importguard.auth';
 
@@ -28,6 +28,15 @@ export class AuthService {
 
   login(email: string, password: string): Observable<AuthUser> {
     return this.http.post<AuthUser>(`${API_BASE}/api/auth/login`, { email, password })
+      .pipe(tap(user => this.store(user)));
+  }
+
+  googleConfig(): Observable<GoogleAuthConfig> {
+    return this.http.get<GoogleAuthConfig>(`${API_BASE}/api/auth/google/config`);
+  }
+
+  loginWithGoogle(credential: string): Observable<AuthUser> {
+    return this.http.post<AuthUser>(`${API_BASE}/api/auth/google`, { credential })
       .pipe(tap(user => this.store(user)));
   }
 

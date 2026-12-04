@@ -76,6 +76,11 @@ export interface AuthUser {
   plan: string;
 }
 
+export interface GoogleAuthConfig {
+  enabled: boolean;
+  clientId: string | null;
+}
+
 export interface JobFileInfo {
   id: number;
   originalName: string;

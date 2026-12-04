@@ -1,3 +1,9 @@
 # Copy to `.dev.vars` for `wrangler dev`. In production set this with
 # `npx wrangler secret put JWT_SECRET` (or the Cloudflare dashboard).
 JWT_SECRET=replace-with-a-long-random-string
+
+# Optional: Google Identity Services Web Client ID. Create an OAuth client
+# (Web application) in Google Cloud Console, add the site origins, then paste
+# the client ID here or set GOOGLE_CLIENT_ID in the Worker environment.
+# Leave it empty to hide the Google button.
+GOOGLE_CLIENT_ID=

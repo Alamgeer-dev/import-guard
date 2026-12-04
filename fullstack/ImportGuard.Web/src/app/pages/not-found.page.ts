@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
   selector: 'app-not-found',
   imports: [RouterLink],
   template: `
-    <section class="container pagehead" style="text-align:center;max-width:640px">
+    <section class="container pagehead pagehead-centered" style="text-align:center;max-width:640px">
       <div class="eyebrow">404</div>
       <h1>That page is not in the import.</h1>
       <p style="margin:0 auto">The link may be old, or the page moved. Start from the validator or the tool directory.</p>

@@ -170,6 +170,11 @@ img{max-width:100%}
 
 /* Page headers */
 .pagehead,.page-hero{position:relative;isolation:isolate;padding:62px 0 32px}
+/* Inner-page heroes sit below the nav, not against the viewport edge. Nudge
+   the copy toward the centre while leaving the full-width background intact.
+   Centred page headers (the 404 page) keep their own alignment. */
+section.container.pagehead:not(.pagehead-centered),
+section.container.page-hero{padding-left:clamp(24px,6vw,96px)}
 .pagehead:before,.page-hero:before{content:"";position:absolute;z-index:-1;top:0;bottom:-1px;left:50%;width:100vw;transform:translateX(-50%);background:linear-gradient(180deg,rgba(238,242,255,.92) 0%,rgba(246,248,252,0) 100%);border-bottom:1px solid rgba(227,233,242,.7)}
 .pagehead h1,.page-hero h1{font-size:clamp(34px,4.2vw,54px);line-height:1.06;letter-spacing:-2px;margin:13px 0 13px;font-weight:700}
 .pagehead p,.page-hero p{color:var(--muted);max-width:760px;font-size:16.5px;margin:0}

@@ -74,6 +74,7 @@ Useful local environment variables:
 | `PORT` | `5080` | Local API port |
 | `DB_PATH` | `backend/App_Data/importguard.db` | Local SQLite file |
 | `JWT_SECRET` | dev-only fallback | **Set this before any deployment** |
+| `GOOGLE_CLIENT_ID` | empty | Optional Google OAuth Web Client ID; hides the Google button when empty |
 | `JWT_EXPIRY_DAYS` | `7` | Token lifetime |
 | `FREE_MAX_FILES` / `FREE_MAX_BYTES` | `5` / `5,000,000` | Free plan bulk limits |
 | `PRO_MAX_FILES` / `PRO_MAX_BYTES` | `50` / `50,000,000` | Pro plan bulk limits |
@@ -119,7 +120,34 @@ npx wrangler secret put JWT_SECRET
 Optionally set the plan/retention values from the table above as Worker
 variables in `wrangler.toml` or the Cloudflare dashboard.
 
-### 3. Build and deploy
+### 3. Optional: enable Sign in with Google
+
+Google sign-in uses Google Identity Services and is disabled until a Web OAuth
+client ID is configured. The client ID is public, so it can be a normal Worker
+variable (no client secret is needed for the ID-token flow).
+
+1. In **Google Cloud Console → APIs & Services → Credentials**, create an
+   **OAuth client ID → Web application**.
+2. Add the JavaScript origins for every environment:
+   - `https://import-guard.alamgeer-dev.workers.dev`
+   - `http://localhost:4200` (Angular dev server)
+   - `http://127.0.0.1:8787` (local Worker)
+3. Set the client ID as a Worker variable:
+
+   ```powershell
+   npx wrangler secret put GOOGLE_CLIENT_ID
+   ```
+
+   For local Node development, copy `fullstack/backend/.dev.vars.example` to
+   `fullstack/backend/.dev.vars` and fill in `GOOGLE_CLIENT_ID`. For local
+   Wrangler development, put the same value in `.dev.vars` where Wrangler runs.
+
+The auth page asks `GET /api/auth/google/config`; when the ID is present it
+renders Google's button above the email form. The Worker verifies the returned
+ID token against Google's JWKS before issuing the normal ImportGuard JWT. If the
+variable is empty, the button stays hidden and email/password auth is unchanged.
+
+### 4. Build and deploy
 
 From the repository root:
 
@@ -218,6 +246,8 @@ npm run smoke
 | GET | `/api` | Health check (includes db + storage driver names) |
 | POST | `/api/auth/register` | Create account, returns JWT |
 | POST | `/api/auth/login` | Sign in, returns JWT |
+| GET | `/api/auth/google/config` | Whether Google sign-in is configured |
+| POST | `/api/auth/google` | Verify a Google ID token, returns JWT |
 | GET | `/api/auth/me` | Current user (authorized) |
 | GET | `/api/tools/profiles` | Destination profiles and required fields |
 | GET | `/api/tools/templates` | Column mapping templates |
@@ -236,6 +266,8 @@ enforced per plan (`Free` / `Pro`).
 ## Security notes
 
 - Set `JWT_SECRET` before any public deployment.
+- Google sign-in verifies the ID token signature, issuer, audience, expiry and
+  `email_verified` claim in the Worker. The client secret is not used.
 - Billing and email verification are intentionally out of scope.
 - The static tools in the repository root process files in the browser; the
   Angular build sends single-file text to the API and stores bulk files
