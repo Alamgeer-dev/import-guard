@@ -8,7 +8,7 @@ import { PLATFORMS } from '../core/platforms';
   template: `
     <section class="hero-band">
       <div class="container hero">
-        <div>
+        <div class="hero-copy">
           <div class="eyebrow">◈ Data import intelligence — free online tools</div>
           <h1>Stop import errors<br><span class="gradient">before they happen.</span></h1>
           <p class="lead">Upload a spreadsheet, choose where it is going, and get a clear diagnosis — missing fields, bad prices, duplicate SKUs, mixed dates — plus a corrected file you can actually import.</p>
@@ -20,6 +20,36 @@ import { PLATFORMS } from '../core/platforms';
             <span><b>✓</b> No sign-up required</span>
             <span><b>✓</b> Small files stay in your browser</span>
             <span><b>✓</b> Corrected file + full report</span>
+          </div>
+        </div>
+        <div class="hero-side" aria-label="Common import problems and the free tools that fix them">
+          <div class="hs-top">
+            <div class="eyebrow">Before you import</div>
+            <span class="hs-badge">Free tools</span>
+          </div>
+          <h2>Know the problem.<br>Use the right tool.</h2>
+          <p class="hs-lead">Most failed imports are not random. They repeat a handful of fixable issues — and every one of them has a tool here.</p>
+          <ul class="hs-list">
+            <li>
+              <span class="hs-ic">⌘</span>
+              <div><strong>Missing or mismatched columns</strong><p>Validate required fields, then map old headers to your destination template.</p></div>
+            </li>
+            <li>
+              <span class="hs-ic">▤</span>
+              <div><strong>Prices, SKUs and duplicates</strong><p>Find invalid numbers, duplicate SKUs and broken image URLs before upload.</p></div>
+            </li>
+            <li>
+              <span class="hs-ic">◷</span>
+              <div><strong>Mixed dates and data types</strong><p>Detect numbers stored as text and several date formats in one column.</p></div>
+            </li>
+            <li>
+              <span class="hs-ic">≋</span>
+              <div><strong>Encoding and hidden characters</strong><p>Repair mojibake, BOM marks and stray spaces with a live before/after preview.</p></div>
+            </li>
+          </ul>
+          <div class="hs-foot">
+            <a class="btn sm primary" routerLink="/tools">Explore the tools →</a>
+            <span class="hs-note">No sign-up · files stay private</span>
           </div>
         </div>
         <div class="hero-visual" aria-label="Example import readiness report">
