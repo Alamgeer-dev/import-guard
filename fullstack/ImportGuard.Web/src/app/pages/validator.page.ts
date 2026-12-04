@@ -7,6 +7,7 @@ import { AnalysisIssue, AnalysisResult } from '../core/config';
 import { SAMPLES } from '../core/sample-data';
 import { GENERIC_PLATFORM, PLATFORMS, PlatformMeta, platformByKey } from '../core/platforms';
 import { downloadText, readFileText } from '../core/file-utils';
+import { preventDefaultUnlessReplay } from '../core/event-utils';
 import { ToastService } from '../core/toast.service';
 
 @Component({
@@ -37,7 +38,7 @@ import { ToastService } from '../core/toast.service';
           </div>
 
           <div class="drop" role="button" tabindex="0" [class.drag]="dragging()" (click)="fileInput.click()"
-               (keydown.enter)="fileInput.click()" (keydown.space)="fileInput.click(); $event.preventDefault()"
+               (keydown.enter)="fileInput.click()" (keydown.space)="onSpace($event, fileInput)"
                (dragover)="onDrag($event, true)" (dragleave)="onDrag($event, false)" (drop)="onDrop($event)">
             <div>
               <div class="drop-icon">⇪</div>
@@ -215,13 +216,18 @@ export class ValidatorPage {
     this.load(input.files?.[0]);
   }
 
+  onSpace(event: Event, input: HTMLInputElement): void {
+    preventDefaultUnlessReplay(event);
+    input.click();
+  }
+
   onDrag(event: DragEvent, active: boolean): void {
-    event.preventDefault();
+    preventDefaultUnlessReplay(event);
     this.dragging.set(active);
   }
 
   onDrop(event: DragEvent): void {
-    event.preventDefault();
+    preventDefaultUnlessReplay(event);
     this.dragging.set(false);
     this.load(event.dataTransfer?.files?.[0]);
   }

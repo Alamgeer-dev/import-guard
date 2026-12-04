@@ -4,6 +4,7 @@ import { ApiService } from '../core/api.service';
 import { TypeResult } from '../core/config';
 import { TYPES_SAMPLE } from '../core/sample-data';
 import { downloadText, readFileText } from '../core/file-utils';
+import { preventDefaultUnlessReplay } from '../core/event-utils';
 import { ToastService } from '../core/toast.service';
 
 @Component({
@@ -22,7 +23,7 @@ import { ToastService } from '../core/toast.service';
         <div class="wb-head"><h2>Profile every column</h2><span class="wb-badge">Mixed-type detection</span></div>
         <div class="wb-body">
           <div class="drop" role="button" tabindex="0" [class.drag]="dragging()" (click)="fileInput.click()"
-               (keydown.enter)="fileInput.click()" (keydown.space)="fileInput.click(); $event.preventDefault()"
+               (keydown.enter)="fileInput.click()" (keydown.space)="onSpace($event, fileInput)"
                (dragover)="onDrag($event, true)" (dragleave)="onDrag($event, false)" (drop)="onDrop($event)">
             <div>
               <div class="drop-icon">▤</div>
@@ -119,13 +120,18 @@ export class TypesPage {
     this.load(input.files?.[0]);
   }
 
+  onSpace(event: Event, input: HTMLInputElement): void {
+    preventDefaultUnlessReplay(event);
+    input.click();
+  }
+
   onDrag(event: DragEvent, active: boolean): void {
-    event.preventDefault();
+    preventDefaultUnlessReplay(event);
     this.dragging.set(active);
   }
 
   onDrop(event: DragEvent): void {
-    event.preventDefault();
+    preventDefaultUnlessReplay(event);
     this.dragging.set(false);
     this.load(event.dataTransfer?.files?.[0]);
   }
