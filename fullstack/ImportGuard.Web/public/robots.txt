@@ -1,2 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /login
+Disallow: /register
+Disallow: /dashboard
+Disallow: /api/
+
+Sitemap: https://import-guard.alamgeer-dev.workers.dev/sitemap.xml

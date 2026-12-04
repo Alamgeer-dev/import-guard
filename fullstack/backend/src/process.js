@@ -2,10 +2,18 @@
  * Uses only the injected db + storage adapters, so it runs on local Node and
  * Cloudflare Workers.
  */
-import { analyze, stringify, table } from './engine.js';
+import { analyze, looksBinary, stringify, table } from './engine.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8');
+
+function decodeUpload(bytes) {
+  if (!bytes || bytes.length < 2) return decoder.decode(bytes || new Uint8Array());
+  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (u[0] === 0xFF && u[1] === 0xFE) return new TextDecoder('utf-16le').decode(u);
+  if (u[0] === 0xFE && u[1] === 0xFF) return new TextDecoder('utf-16be').decode(u);
+  return decoder.decode(u);
+}
 
 export async function runJob(jobId, { db, storage }) {
   const job = await db.getJobById(jobId);
@@ -20,7 +28,10 @@ export async function runJob(jobId, { db, storage }) {
       const bytes = await storage.get(file.original_file);
       if (!bytes) throw new Error('The uploaded file could not be read.');
 
-      const text = decoder.decode(bytes);
+      const text = decodeUpload(bytes);
+      if (looksBinary(text)) {
+        throw new Error('This file looks like a binary file, not CSV or TSV text. Export it as CSV or TSV first.');
+      }
       const parsed = table(text);
       const result = analyze(parsed, job.platform);
 

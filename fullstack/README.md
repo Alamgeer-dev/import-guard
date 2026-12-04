@@ -63,8 +63,9 @@ npm --prefix fullstack/ImportGuard.Web install --legacy-peer-deps
 npm --prefix fullstack/ImportGuard.Web start
 ```
 
-Open `http://localhost:4200`. The Angular app calls `http://localhost:5080`
-automatically when `config.js` has no API base.
+Open `http://localhost:4200`. The Angular dev server proxies `/api` to
+`http://localhost:5080` (see `proxy.conf.json`), so local development uses the
+same same-origin API paths as the deployed Worker.
 
 Useful local environment variables:
 
@@ -128,17 +129,19 @@ npm run deploy
 
 `npm run deploy` runs `wrangler deploy`. Wrangler then executes the `[build]`
 command from `wrangler.toml` (`npm run build`), which installs the Angular
-dependencies, writes `dist/ImportGuard.Web/browser`, creates the SPA
-`index.html`, and finally uploads the Worker, assets and D1 binding together.
+dependencies, prerenders the public routes into
+`dist/ImportGuard.Web/browser`, writes the client-side shell for guarded routes,
+and finally uploads the Worker, assets and D1 binding together.
 
 You can also call `npx wrangler deploy` directly: the same `[build]` step runs
 first, so the assets directory always exists.
 
 The Worker serves:
 
-- `/` and all Angular routes from the built `index.html`
+- prerendered HTML for public Angular routes such as `/` and `/validator`
+- the client-side shell for `/dashboard` and unknown routes, with a real 404 status
 - `/api` and `/api/*` from Hono
-- Hashed JS/CSS files and `config.js` as static assets
+- `robots.txt`, `sitemap.xml`, the web manifest, social preview image and hashed JS/CSS assets
 
 ### GitHub auto-deploy (Workers Builds)
 
@@ -153,9 +156,10 @@ Cloudflare Dashboard → **Workers & Pages → Create → Connect to Git**:
 - Add the `JWT_SECRET` secret and the D1 `DB` binding in the Worker settings
 
 The root `wrangler.toml` declares the `[build]` command, the `[assets]`
-directory, `not_found_handling = "single-page-application"`, the `ASSETS`
-binding and the D1 binding, so no framework auto-detection is involved. If the
-dashboard also runs `npm run build`, the app is simply built twice.
+directory, `not_found_handling = "none"`, `html_handling = "none"`, the `ASSETS`
+binding and the D1 binding. The Worker resolves prerendered routes itself, so
+unknown paths get a proper 404 response instead of a soft 200. If the dashboard
+also runs `npm run build`, the app is simply built twice.
 
 ### File storage: D1 by default, R2 optional
 

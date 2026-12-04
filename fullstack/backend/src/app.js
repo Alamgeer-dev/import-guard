@@ -12,6 +12,7 @@ import {
   analyze,
   applyMapping,
   fixTypes,
+  looksBinary,
   profileTypes,
   profiles,
   repairEncoding,
@@ -176,6 +177,11 @@ export function createApp({ db, storage, config = {}, background } = {}) {
         message: 'This file is too large for the free online validator. Create a job in the dashboard for larger files.',
       }, 413);
     }
+    if (looksBinary(body.text)) {
+      return c.json({
+        message: 'This file looks like a binary file, not CSV or TSV text. Export it as CSV or TSV first.',
+      }, 415);
+    }
     const parsed = table(body.text);
     if (!parsed.headers.length) return c.json({ message: 'No header row was found in this file.' }, 400);
     return c.json(analyze(parsed, body.platform || 'generic'));
@@ -185,6 +191,12 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     const body = await readJson(c);
     if (!body || typeof body.text !== 'string' || !body.text.trim()) {
       return c.json({ message: 'No file content was provided.' }, 400);
+    }
+    if (byteLength(body.text) > cfg.anonTextLimit) {
+      return c.json({ message: 'This file is too large for the online mapper. Create a job in the dashboard for larger files.' }, 413);
+    }
+    if (looksBinary(body.text)) {
+      return c.json({ message: 'This file looks like a binary file, not CSV or TSV text. Export it as CSV or TSV first.' }, 415);
     }
     const templateKey = templates[body.template] ? body.template : 'generic';
     const parsed = table(body.text);
@@ -210,6 +222,12 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     if (!body || typeof body.text !== 'string' || !body.text.trim()) {
       return c.json({ message: 'No file content was provided.' }, 400);
     }
+    if (byteLength(body.text) > cfg.anonTextLimit) {
+      return c.json({ message: 'This file is too large for the online type checker. Create a job in the dashboard for larger files.' }, 413);
+    }
+    if (looksBinary(body.text)) {
+      return c.json({ message: 'This file looks like a binary file, not CSV or TSV text. Export it as CSV or TSV first.' }, 415);
+    }
     const parsed = table(body.text);
     const columns = profileTypes(parsed);
     const fixed = fixTypes(parsed);
@@ -220,6 +238,12 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     const body = await readJson(c);
     if (!body || typeof body.text !== 'string') {
       return c.json({ message: 'No text was provided.' }, 400);
+    }
+    if (byteLength(body.text) > cfg.anonTextLimit) {
+      return c.json({ message: 'This text is too large for online repair. Create a job in the dashboard for larger files.' }, 413);
+    }
+    if (looksBinary(body.text)) {
+      return c.json({ message: 'This file looks like a binary file, not CSV or TSV text. Export it as CSV or TSV first.' }, 415);
     }
     const text = repairEncoding(body.text, {
       fixMojibake: body.fixMojibake !== false,

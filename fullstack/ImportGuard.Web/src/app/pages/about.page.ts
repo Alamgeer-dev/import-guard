@@ -20,7 +20,7 @@ import { RouterLink } from '@angular/router';
         </div>
         <div class="card">
           <h3>The architecture</h3>
-          <p>Angular 21 front end, a Hono.js API on Node.js, SQLite through Node's built-in driver, JWT auth, a background job queue and temporary file storage with retention cleanup.</p>
+          <p>Angular 21 front end and a Hono.js API running together on Cloudflare Workers, with D1 for accounts and job metadata plus temporary file storage with retention cleanup.</p>
         </div>
       </div>
     </section>
@@ -29,12 +29,12 @@ import { RouterLink } from '@angular/router';
       <div class="container prose" style="max-width:860px">
         <div class="eyebrow">Privacy first</div>
         <h2>Your data is not the product.</h2>
-        <p>ImportGuard does not use third-party analytics, advertising pixels or external file processing. In this build, single-file requests go to the API you are running. Bulk job files are written to local disk, used only for validation and corrected-file generation, and deleted after 24 hours by a cleanup worker.</p>
+        <p>ImportGuard does not use third-party analytics, advertising pixels or external file processing. Single-file requests are sent to the ImportGuard API, validated in memory and returned immediately. Bulk job files are stored temporarily for validation and corrected-file generation, then deleted automatically after 24 hours.</p>
         <ul>
           <li>No file contents are logged.</li>
           <li>No model training, no third-party processors.</li>
           <li>Temporary job files expire automatically.</li>
-          <li>The static build processes files entirely in the browser.</li>
+          <li>Single-file tools do not keep a copy of your file.</li>
         </ul>
 
         <h2 id="contact">Contact</h2>

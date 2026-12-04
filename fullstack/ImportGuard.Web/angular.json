@@ -28,7 +28,10 @@
               "src/styles.css"
             ],
             "server": "src/main.server.ts",
-            "outputMode": "server",
+            "prerender": {
+              "discoverRoutes": false,
+              "routesFile": "src/routes.txt"
+            },
             "security": {
               "allowedHosts": ["localhost", "127.0.0.1", "import-guard.alamgeer-dev.workers.dev"]
             },
@@ -62,6 +65,9 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
           "configurations": {
             "production": {
               "buildTarget": "ImportGuard.Web:build:production"

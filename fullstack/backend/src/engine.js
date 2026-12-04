@@ -176,8 +176,24 @@ export function parseDate(value) {
   return null;
 }
 
+const CP1252_BYTES = {
+  0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85,
+  0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A,
+  0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92,
+  0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97,
+  0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C,
+  0x017E: 0x9E, 0x0178: 0x9F,
+};
+
+const MOJIBAKE_LEAD = /[ÃÂâðï]/;
+const MOJIBAKE_TRAIL = /[\u0080-\u00BF\u0152\u0153\u0178\u017D\u017E\u0160\u0161\u0192\u02C6\u02DC\u2020\u2021\u2026\u2030\u2039\u203A\u20AC\u2122\u2018-\u201E\u2013\u2014\u2022]/;
+
 export function hasMojibake(s) {
-  return /[ÃÂâðï][\u0080-\u00BF\u2018-\u201E\u20AC]/m.test(String(s || ''));
+  if (typeof s !== 'string' || !s) return false;
+  for (let i = 0; i < s.length - 1; i++) {
+    if (MOJIBAKE_LEAD.test(s.charAt(i)) && MOJIBAKE_TRAIL.test(s.charAt(i + 1))) return true;
+  }
+  return false;
 }
 
 export function fixMojibake(s) {
@@ -187,14 +203,43 @@ export function fixMojibake(s) {
     const out = [];
     for (const ch of Array.from(s)) {
       const cp = ch.codePointAt(0);
-      if (cp > 255) return s;
-      out.push(cp & 0xff);
+      if (cp <= 255) out.push(cp);
+      else if (CP1252_BYTES[cp] !== undefined) out.push(CP1252_BYTES[cp]);
+      else return s;
     }
     const fixed = new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(out));
     return fixed.indexOf('\uFFFD') === -1 && fixed.length <= s.length ? fixed : s;
   } catch {
     return s;
   }
+}
+
+const CONTROL_RE = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/;
+const FORMULA_RE = /^[=+@\t\r]/;
+const PLAIN_NUMBER_RE = /^-?\d+(?:[.,]\d+)?$/;
+
+/**
+ * True when decoded text still contains a meaningful amount of binary control
+ * bytes. Used to reject PDFs, images and other non-CSV uploads with a clear
+ * message instead of "validating" binary noise.
+ */
+export function looksBinary(text) {
+  const s = String(text ?? '');
+  if (!s) return false;
+  const sample = s.length > 40000 ? s.slice(0, 40000) : s;
+  let bad = 0;
+  for (const ch of sample) {
+    if (CONTROL_RE.test(ch)) bad++;
+  }
+  return bad > 0 && bad / sample.length > 0.01;
+}
+
+/** Spreadsheet formula-injection characters, without flagging negative numbers. */
+export function hasFormulaRisk(value) {
+  const s = String(value ?? '');
+  if (!s) return false;
+  if (PLAIN_NUMBER_RE.test(s.trim())) return false;
+  return FORMULA_RE.test(s) || (s[0] === '-' && /[A-Za-z(]/.test(s[1] || ''));
 }
 
 export function detectKind(v) {
@@ -238,10 +283,14 @@ export function analyze(input, platform, maxIssues = 150) {
   const seenHeaders = {};
   headers.forEach((h, i) => {
     if (!String(h).trim()) add('error', 'Empty header', '—', `Column ${i + 1}`, 'A column has no header name. Rename it before import.');
+    if (hasFormulaRisk(h)) add('warning', 'Formula in header', '—', h, 'This header starts with a character a spreadsheet may interpret as a formula.', h);
     const n = norm(h);
     if (n && seenHeaders[n]) add('error', 'Duplicate column', '—', h, 'This column appears more than once.');
     seenHeaders[n] = true;
   });
+  if (looksBinary([...headers, ...rows.slice(0, 50).flat()].join(','))) {
+    add('error', 'Binary content', '—', '—', 'This file contains binary data rather than readable CSV text. Export it as CSV or TSV first.');
+  }
   p.required.forEach((req) => {
     if (!hasField(req)) add('error', 'Missing required field', '—', req, `Destination requires the field "${req}".`);
   });
@@ -263,6 +312,7 @@ export function analyze(input, platform, maxIssues = 150) {
 
       if (hasMojibake(raw)) add('warning', 'Encoding issue', String(line), header, 'Corrupted characters detected (mojibake). Auto-fix applied.', raw);
       if (raw !== raw.trim() && raw.trim()) add('warning', 'Extra whitespace', String(line), header, 'Leading or trailing spaces removed.', raw);
+      if (hasFormulaRisk(raw)) add('warning', 'Formula injection risk', String(line), header, 'This value starts with a character a spreadsheet may interpret as a formula. Review it before opening or importing the file.', raw);
 
       const canonical = resolved[ci];
       const n = norm(header);

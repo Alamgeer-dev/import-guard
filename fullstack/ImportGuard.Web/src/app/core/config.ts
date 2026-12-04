@@ -10,9 +10,8 @@ declare global {
  * Priority:
  * 1. `window.__IG_API_BASE__` written by `scripts/write-config.mjs` at build
  *    time (normally empty for the single-Worker deployment).
- * 2. Local development falls back to the Hono dev server.
- * 3. Everywhere else uses same-origin `/api`, because the Worker serves both
- *    the Angular app and the API.
+ * 2. Same-origin `/api`, because the Worker serves both the Angular app and the
+ *    API. The Angular dev server proxies `/api` to the local Hono API.
  */
 function resolveApiBase(): string {
   if (typeof window !== 'undefined') {
@@ -20,13 +19,9 @@ function resolveApiBase(): string {
     if (typeof runtime === 'string' && runtime.trim()) {
       return runtime.trim().replace(/\/+$/, '');
     }
-    const host = window.location.hostname;
-    if (host === 'localhost' || host === '127.0.0.1') {
-      return 'http://localhost:5080';
-    }
     return '';
   }
-  return 'http://localhost:5080';
+  return '';
 }
 
 export const API_BASE = resolveApiBase();

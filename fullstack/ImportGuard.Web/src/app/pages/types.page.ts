@@ -27,7 +27,7 @@ import { ToastService } from '../core/toast.service';
             <div>
               <div class="drop-icon">▤</div>
               <strong>{{ fileName() || 'Drop a CSV or click to browse' }}</strong>
-              <span>{{ fileName() ? 'Profiling…' : 'CSV or TSV · every column is inspected' }}</span>
+              <span>{{ !fileName() ? 'CSV or TSV · every column is inspected' : result() ? 'Profiled · results below' : 'Ready to profile' }}</span>
             </div>
           </div>
           <input #fileInput type="file" accept=".csv,.tsv,.txt" class="hidden" (change)="onFile($event)" />
@@ -169,7 +169,7 @@ export class TypesPage {
 
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string }; message?: string };
-    if (anyErr?.status === 0) return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
+    if (anyErr?.status === 0) return 'The ImportGuard API is unavailable. Check your connection and try again.';
     return anyErr?.error?.message || anyErr?.message || 'Unexpected error.';
   }
 }

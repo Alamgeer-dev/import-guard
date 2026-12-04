@@ -24,7 +24,7 @@ import { ToastService } from '../core/toast.service';
       <div class="workbench">
         <div class="wb-head">
           <h2>Validate a file</h2>
-          <span class="wb-badge">Runs on the local Hono API</span>
+          <span class="wb-badge">Runs on the ImportGuard API</span>
         </div>
         <div class="wb-body">
           <div class="field" style="max-width:420px">
@@ -42,7 +42,7 @@ import { ToastService } from '../core/toast.service';
             <div>
               <div class="drop-icon">⇪</div>
               <strong>{{ fileName() || 'Drop your CSV here or click to browse' }}</strong>
-              <span>{{ fileName() ? fileSize() + ' · ready to analyze' : 'CSV or TSV · processed by the API · max 1 MB for anonymous validation' }}</span>
+              <span>{{ !fileName() ? 'CSV or TSV · processed by the API · max 1 MB for anonymous validation' : busy() ? 'Analyzing…' : result() ? fileSize() + ' · analyzed' : fileSize() + ' · ready to analyze' }}</span>
             </div>
           </div>
           <input #fileInput type="file" accept=".csv,.tsv,.txt" class="hidden" (change)="onFile($event)" />
@@ -301,7 +301,7 @@ export class ValidatorPage {
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string }; message?: string };
     if (anyErr?.status === 0) {
-      return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
+      return 'The ImportGuard API is unavailable. Check your connection and try again.';
     }
     return anyErr?.error?.message || anyErr?.message || 'Unexpected error.';
   }

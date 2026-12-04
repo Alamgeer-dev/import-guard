@@ -49,7 +49,7 @@ import { ToastService } from '../core/toast.service';
           }
         </div>
       </div>
-      <div class="note">The text never leaves your API. In the static build the same repair runs fully in the browser.</div>
+      <div class="note">Repairs run on the ImportGuard API over an encrypted connection. Nothing is stored after the response is returned.</div>
     </section>
 
     <section class="section">
@@ -131,7 +131,7 @@ export class EncodingPage {
 
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string }; message?: string };
-    if (anyErr?.status === 0) return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
+    if (anyErr?.status === 0) return 'The ImportGuard API is unavailable. Check your connection and try again.';
     return anyErr?.error?.message || anyErr?.message || 'Unexpected error.';
   }
 }

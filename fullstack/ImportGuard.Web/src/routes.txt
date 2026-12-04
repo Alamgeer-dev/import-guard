@@ -1,0 +1,16 @@
+/
+/tools
+/validator
+/shopify-csv-validator
+/woocommerce-csv-validator
+/hubspot-csv-validator
+/salesforce-csv-validator
+/magento-csv-validator
+/column-mapper
+/data-type-checker
+/encoding-repair
+/guides
+/pricing
+/about
+/login
+/register

@@ -16,6 +16,37 @@ import { createD1Db } from './db/d1.js';
 import { createR2Storage } from './storage/r2.js';
 import { createD1Storage } from './storage/d1.js';
 
+const APP_ROUTES = new Set([
+  '/tools',
+  '/validator',
+  '/shopify-csv-validator',
+  '/woocommerce-csv-validator',
+  '/hubspot-csv-validator',
+  '/salesforce-csv-validator',
+  '/magento-csv-validator',
+  '/column-mapper',
+  '/data-type-checker',
+  '/encoding-repair',
+  '/guides',
+  '/pricing',
+  '/about',
+  '/login',
+  '/register',
+  '/dashboard',
+]);
+
+const LEGACY_REDIRECTS = new Map(
+  [...APP_ROUTES].map((route) => [`${route}.html`, route]),
+);
+LEGACY_REDIRECTS.set('/index.html', '/');
+LEGACY_REDIRECTS.set('/index.csr.html', '/');
+
+const NOINDEX_PATHS = new Map([
+  ['/login', 'noindex, follow'],
+  ['/register', 'noindex, follow'],
+  ['/dashboard', 'noindex, nofollow'],
+]);
+
 function configFromEnv(env) {
   return {
     jwtSecret: env.JWT_SECRET,
@@ -63,28 +94,73 @@ async function apiFetch(request, env, ctx) {
   return app.fetch(request, env, ctx);
 }
 
+function withStatus(response, status, pathname) {
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', 'no-store');
+  const robots = NOINDEX_PATHS.get(pathname);
+  if (robots || status === 404) {
+    headers.set('x-robots-tag', robots || 'noindex, nofollow');
+  }
+  return new Response(response.body, { status, headers });
+}
+
 async function assetFetch(request, env) {
   if (!env.ASSETS) {
     return new Response('The static assets binding is not configured.', { status: 500 });
   }
 
-  const response = await env.ASSETS.fetch(request);
-  if (response.status !== 404) return response;
-
-  // `not_found_handling = "single-page-application"` normally handles this,
-  // but keep an explicit fallback so deep Angular links always boot the SPA.
-  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
-
   const url = new URL(request.url);
-  const indexRequest = new Request(new URL('/index.html', url).toString(), {
+  const pathname = url.pathname;
+
+  const legacy = LEGACY_REDIRECTS.get(pathname);
+  if (legacy && (request.method === 'GET' || request.method === 'HEAD')) {
+    return Response.redirect(new URL(legacy, url).toString(), 301);
+  }
+
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    return Response.redirect(new URL(pathname.replace(/\/+$/, '') + url.search, url).toString(), 301);
+  }
+
+  const shellRequest = (path) => new Request(new URL(path, url).toString(), {
     method: request.method,
     headers: request.headers,
     redirect: 'manual',
   });
-  const indexResponse = await env.ASSETS.fetch(indexRequest);
-  if (indexResponse.status === 404) return response;
 
-  return indexResponse;
+  const fetchShell = async () => {
+    for (const shellPath of ['/index.csr.html', '/index.html']) {
+      const response = await env.ASSETS.fetch(shellRequest(shellPath));
+      if (response.status !== 404) return response;
+    }
+    return new Response('Not found', { status: 404 });
+  };
+
+  // Serve a prerendered route's HTML, falling back to the SPA shell.
+  const serveHtml = async (routePath) => {
+    const prerendered = routePath === '/' ? '/index.html' : `${routePath}/index.html`;
+    const response = await env.ASSETS.fetch(shellRequest(prerendered));
+    if (response.status !== 404) return response;
+    return fetchShell();
+  };
+
+  if (pathname === '/' || APP_ROUTES.has(pathname)) {
+    const response = await serveHtml(pathname);
+    return withStatus(response, 200, pathname);
+  }
+
+  const response = await env.ASSETS.fetch(request);
+  if (response.status !== 404) return response;
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') return response;
+
+  // Never boot the SPA for a missing asset such as /missing.png.
+  const lastSegment = pathname.slice(pathname.lastIndexOf('/') + 1);
+  if (lastSegment.includes('.')) return response;
+
+  // Unknown route: render the SPA's not-found page, but return a real 404.
+  const shell = await fetchShell();
+  if (shell.status === 404) return response;
+  return withStatus(shell, 404, '/404');
 }
 
 export default {

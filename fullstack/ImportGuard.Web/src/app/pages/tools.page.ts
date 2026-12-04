@@ -74,7 +74,7 @@ import { PLATFORMS } from '../core/platforms';
           <div class="step"><div class="num">PROCESS</div><h3>Background worker</h3><p>A background worker validates each file and writes corrected CSV and report files.</p></div>
           <div class="step"><div class="num">DOWNLOAD</div><h3>Collect results</h3><p>Temporary files are cleaned automatically after the retention window.</p></div>
         </div>
-        <div class="note">Bulk jobs require the ImportGuard API. Local development runs it at <code>http://localhost:5080</code>; deployed builds use the configured API URL.</div>
+        <div class="note">Single-file validation runs on the ImportGuard API. Bulk jobs are processed in the dashboard and results expire automatically.</div>
       </div>
     </section>
   `,

@@ -2,7 +2,8 @@
 
 Angular 21 front end for the ImportGuard full-stack build.
 
-The app calls the Hono API at `http://localhost:5080` (see `src/app/core/config.ts`). Start the API first:
+The app calls `/api` on its own origin. The Angular dev server proxies `/api`
+to the local Hono API on port 5080 (see `proxy.conf.json`). Start the API first:
 
 ```powershell
 cd ..\backend
@@ -18,7 +19,8 @@ npm start
 ```
 
 Open `http://localhost:4200`. Production build (writes `config.js` with an empty,
-same-origin API base, builds Angular, and creates the SPA `index.html`):
+same-origin API base, prerenders the public routes, and keeps the client-side
+shell for guarded routes):
 
 ```powershell
 npm run build:deploy

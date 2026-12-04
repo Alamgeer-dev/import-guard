@@ -23,7 +23,7 @@ import { ToastService } from '../core/toast.service';
           <div class="auth-stats">
             <div><b>6</b><span>profiles</span></div>
             <div><b>24h</b><span>retention</span></div>
-            <div><b>100%</b><span>local API</span></div>
+            <div><b>100%</b><span>same-origin API</span></div>
           </div>
         </aside>
 
@@ -66,7 +66,7 @@ import { ToastService } from '../core/toast.service';
               Already have an account? <a routerLink="/login">Sign in</a>
             }
           </p>
-          <p class="hint">The API must be reachable. Local development runs it at <code>http://localhost:5080</code>; deployed builds use the configured API URL.</p>
+          <p class="hint">Single-file tools and bulk jobs run on the same ImportGuard API.</p>
         </div>
       </div>
     </section>
@@ -159,7 +159,7 @@ export class AuthPage {
 
   private apiError(err: unknown): string {
     const anyErr = err as { status?: number; error?: { message?: string; errors?: string[] } };
-    if (anyErr?.status === 0) return 'The ImportGuard API is offline. Start the local API with "npm start" in backend, or check this deployment\'s API URL.';
+    if (anyErr?.status === 0) return 'The ImportGuard API is unavailable. Check your connection and try again.';
     if (anyErr?.error?.errors?.length) return anyErr.error.errors.join(' ');
     return anyErr?.error?.message || 'Check your details and try again.';
   }

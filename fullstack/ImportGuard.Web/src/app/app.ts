@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
+import { SeoService } from './core/seo.service';
 import { ToastService } from './core/toast.service';
 
 @Component({
@@ -24,6 +25,10 @@ export class App {
   }
 
   private readonly router = inject(Router);
+
+  constructor() {
+    inject(SeoService).init();
+  }
 
   logout(): void {
     this.auth.logout();
