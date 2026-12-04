@@ -126,8 +126,13 @@ From the repository root:
 npm run deploy
 ```
 
-That runs `npm run build` (installs the Angular dependencies and writes
-`dist/ImportGuard.Web/browser`) and then `wrangler deploy`.
+`npm run deploy` runs `wrangler deploy`. Wrangler then executes the `[build]`
+command from `wrangler.toml` (`npm run build`), which installs the Angular
+dependencies, writes `dist/ImportGuard.Web/browser`, creates the SPA
+`index.html`, and finally uploads the Worker, assets and D1 binding together.
+
+You can also call `npx wrangler deploy` directly: the same `[build]` step runs
+first, so the assets directory always exists.
 
 The Worker serves:
 
@@ -140,14 +145,17 @@ The Worker serves:
 Cloudflare Dashboard → **Workers & Pages → Create → Connect to Git**:
 
 - Root directory: repository root
-- Build command: `npm run build`
+- Build command: `npm run build` (optional — `wrangler.toml` already contains a
+  `[build]` command, so `npx wrangler deploy` builds the Angular app even if
+  this field is empty)
 - Deploy command: `npx wrangler deploy`
 - Environment: `NODE_VERSION=22`
 - Add the `JWT_SECRET` secret and the D1 `DB` binding in the Worker settings
 
-The root `wrangler.toml` already declares the `[assets]` directory,
-`not_found_handling = "single-page-application"`, the `ASSETS` binding and the
-D1 binding, so no framework auto-detection is involved.
+The root `wrangler.toml` declares the `[build]` command, the `[assets]`
+directory, `not_found_handling = "single-page-application"`, the `ASSETS`
+binding and the D1 binding, so no framework auto-detection is involved. If the
+dashboard also runs `npm run build`, the app is simply built twice.
 
 ### File storage: D1 by default, R2 optional
 

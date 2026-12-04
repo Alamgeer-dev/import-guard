@@ -11,7 +11,7 @@
     "install:web": "npm --prefix fullstack/ImportGuard.Web install --legacy-peer-deps --no-audit --no-fund",
     "build:web": "npm --prefix fullstack/ImportGuard.Web run build:deploy",
     "build": "npm run install:web && npm run build:web",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "wrangler deploy",
     "dev:worker": "wrangler dev",
     "dev:api": "npm --prefix fullstack/backend start",
     "dev:web": "npm --prefix fullstack/ImportGuard.Web start",

@@ -58,7 +58,7 @@ A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`f
 ```powershell
 npx wrangler d1 migrations apply importguard --remote
 npx wrangler secret put JWT_SECRET
-npm run deploy   # builds the Angular app, then runs wrangler deploy
+npm run deploy   # wrangler deploy, which runs the build from wrangler.toml
 ```
 
 See [`fullstack/README.md`](fullstack/README.md) for the full Cloudflare deployment steps, local development, and the API surface.

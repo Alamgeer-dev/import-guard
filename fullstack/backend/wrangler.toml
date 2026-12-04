@@ -10,6 +10,11 @@ compatibility_flags = ["nodejs_compat"]
 
 workers_dev = true
 
+# Build the Angular app before deploying, even when this config is used
+# directly from the backend folder.
+[build]
+command = "npm --prefix ../ImportGuard.Web install --legacy-peer-deps --no-audit --no-fund && npm --prefix ../ImportGuard.Web run build:deploy"
+
 [assets]
 directory = "../ImportGuard.Web/dist/ImportGuard.Web/browser"
 binding = "ASSETS"

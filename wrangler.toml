@@ -1,12 +1,11 @@
 # ImportGuard — single Cloudflare Worker for the Angular front end and the
 # Hono API. `wrangler deploy` from the repository root reads this file.
 #
-# The Angular build must exist before deploying:
-#   npm run build
-#   npx wrangler deploy
+# The [build] section below runs the Angular build automatically, so a Workers
+# Builds project only needs `npx wrangler deploy` as its deploy command.
 #
-# Workers Builds: use the repository root as the build root, `npm run build`
-# as the build command and `npx wrangler deploy` as the deploy command.
+# Manual build:  npm run build
+# Deploy:        npm run deploy   (or npx wrangler deploy)
 
 name = "import-guard"
 main = "fullstack/backend/src/worker.js"
@@ -14,6 +13,12 @@ compatibility_date = "2025-11-01"
 compatibility_flags = ["nodejs_compat"]
 
 workers_dev = true
+
+# Workers Builds may be configured with only a deploy command. Wrangler runs
+# this build step before every deploy, so `npx wrangler deploy` always produces
+# the Angular assets instead of failing on a missing directory.
+[build]
+command = "npm run build"
 
 [assets]
 directory = "fullstack/ImportGuard.Web/dist/ImportGuard.Web/browser"
