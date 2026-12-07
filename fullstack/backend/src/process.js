@@ -83,10 +83,9 @@ function buildReport(result) {
   return `${summary}\r\n${body}`;
 }
 
-export async function runCleanup({ db, storage, retentionHours = 24 }) {
+export async function runCleanup({ db, storage, retentionHours = 24, analyticsRetentionDays = 180 }) {
   const cutoff = new Date(Date.now() - Number(retentionHours) * 60 * 60 * 1000).toISOString();
   const files = await db.expiredFiles(cutoff);
-  if (!files.length) return 0;
 
   for (const file of files) {
     for (const ref of [file.original_file, file.corrected_file, file.report_file]) {
@@ -95,6 +94,15 @@ export async function runCleanup({ db, storage, retentionHours = 24 }) {
     await db.clearStoredFiles(file.id);
   }
 
-  console.log(`Cleaned up temporary files for ${files.length} job file(s).`);
+  const analyticsCutoff = new Date(
+    Date.now() - Number(analyticsRetentionDays) * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  try {
+    await db.deleteOldAnalytics(analyticsCutoff);
+  } catch { /* analytics cleanup is best effort */ }
+
+  if (files.length) {
+    console.log(`Cleaned up temporary files for ${files.length} job file(s).`);
+  }
   return files.length;
 }

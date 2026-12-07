@@ -1,3 +1,23 @@
+@if (site()?.announcement; as ann) {
+  @if (ann.enabled && !bannerDismissed()) {
+    <div class="site-banner" [class.warn]="ann.tone === 'warning'" [class.ok]="ann.tone === 'success'">
+      <div class="container banner-inner">
+        <span>{{ ann.message }}</span>
+        <button type="button" class="banner-close" aria-label="Dismiss announcement" (click)="bannerDismissed.set(true)">×</button>
+      </div>
+    </div>
+  }
+}
+@if (site()?.maintenance; as maint) {
+  @if (maint.enabled) {
+    <div class="site-banner maintenance">
+      <div class="container banner-inner">
+        <span>{{ maint.message }}</span>
+      </div>
+    </div>
+  }
+}
+
 <div class="site-header">
   <div class="container nav">
     <a class="brand" routerLink="/" (click)="closeMenu()">

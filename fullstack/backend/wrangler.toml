@@ -30,6 +30,7 @@ FREE_MAX_BYTES = "5000000"
 PRO_MAX_FILES = "50"
 PRO_MAX_BYTES = "50000000"
 RETENTION_HOURS = "24"
+ANALYTICS_RETENTION_DAYS = "180"
 
 # Created with: npx wrangler d1 create importguard
 [[d1_databases]]
@@ -45,3 +46,7 @@ migrations_dir = "migrations"
 # [[r2_buckets]]
 # binding = "BUCKET"
 # bucket_name = "importguard-files"
+
+# Daily retention sweep: expire temporary job files and analytics records.
+[triggers]
+crons = ["23 4 * * *"]

@@ -23,6 +23,7 @@ const config = {
   proMaxBytes: process.env.PRO_MAX_BYTES,
   retentionHours: process.env.RETENTION_HOURS,
   adminEmails: process.env.ADMIN_EMAILS,
+  analyticsRetentionDays: process.env.ANALYTICS_RETENTION_DAYS,
 };
 
 const db = createSqliteDb({ dbPath: process.env.DB_PATH });

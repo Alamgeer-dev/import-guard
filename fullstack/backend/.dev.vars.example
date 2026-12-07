@@ -11,3 +11,6 @@ GOOGLE_CLIENT_ID=
 # Optional: comma-separated account emails allowed to use /admin and the
 # /api/admin/* endpoints. Leave empty to disable admin access entirely.
 ADMIN_EMAILS=
+
+# Optional: how long first-party page analytics are kept (default 180 days).
+ANALYTICS_RETENTION_DAYS=180

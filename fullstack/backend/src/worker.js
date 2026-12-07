@@ -13,6 +13,7 @@
  */
 import { createApp } from './app.js';
 import { createD1Db } from './db/d1.js';
+import { runCleanup } from './process.js';
 import { createR2Storage } from './storage/r2.js';
 import { createD1Storage } from './storage/d1.js';
 
@@ -67,6 +68,7 @@ function configFromEnv(env) {
     proMaxBytes: env.PRO_MAX_BYTES,
     retentionHours: env.RETENTION_HOURS,
     adminEmails: env.ADMIN_EMAILS,
+    analyticsRetentionDays: env.ANALYTICS_RETENTION_DAYS,
   };
 }
 
@@ -204,5 +206,21 @@ export default {
     }
 
     return assetFetch(request, env);
+  },
+
+  /** Daily retention: expire temporary job files and trim old analytics. */
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+
+    const db = createD1Db(env.DB);
+    const storage = env.BUCKET ? createR2Storage(env.BUCKET) : createD1Storage(env.DB);
+    const config = configFromEnv(env);
+
+    ctx.waitUntil(runCleanup({
+      db,
+      storage,
+      retentionHours: Number(config.retentionHours) || 24,
+      analyticsRetentionDays: Number(config.analyticsRetentionDays) || 180,
+    }).catch((err) => console.error('Scheduled cleanup failed:', err)));
   },
 };

@@ -30,9 +30,11 @@ import { RouterLink } from '@angular/router';
         <div class="eyebrow">Privacy first</div>
         <h2>Your data is not the product.</h2>
         <p>ImportGuard does not use third-party analytics, advertising pixels or external file processing. Single-file requests are sent to the ImportGuard API, validated in memory and returned immediately. Bulk job files are stored temporarily for validation and corrected-file generation, then deleted automatically after 24 hours.</p>
+        <p>Traffic is measured with a small first-party counter: the page path, the referring site, an approximate country, device and browser type are stored against a salted hash of your IP address and user agent, which is reset every day. This helps us see which guides and tools are useful. There are no tracking cookies, no cross-site identifiers and no profiles, and the records are deleted automatically after 180 days.</p>
         <ul>
           <li>No file contents are logged.</li>
-          <li>No model training, no third-party processors.</li>
+          <li>No model training, no third-party processors or ad networks.</li>
+          <li>No analytics cookies, fingerprinting or cross-site tracking.</li>
           <li>Temporary job files expire automatically.</li>
           <li>Single-file tools do not keep a copy of your file.</li>
         </ul>

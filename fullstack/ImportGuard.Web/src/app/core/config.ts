@@ -82,6 +82,9 @@ export interface AuthUser {
 
 export interface AdminTotals {
   users: number;
+  proUsers: number;
+  suspendedUsers: number;
+  newUsers: number;
   jobs: number;
   files: number;
   rowsProcessed: number;
@@ -90,6 +93,10 @@ export interface AdminTotals {
   completed: number;
   failed: number;
   active: number;
+  toolCalls: number;
+  pageViews: number;
+  visitors: number;
+  storageBytes: number;
 }
 
 export interface AdminPlatformCount {
@@ -101,15 +108,20 @@ export interface AdminUser {
   id: number;
   email: string;
   plan: string;
+  disabled: number;
   createdAt: string;
   jobs: number;
+  lastJobAt?: string | null;
 }
 
 export interface AdminJob {
   id: number;
+  userId?: number;
   platform: string;
   status: string;
   createdAt: string;
+  completedAt?: string | null;
+  errorMessage?: string | null;
   userEmail?: string;
   files: number;
   rowsProcessed: number;
@@ -117,11 +129,127 @@ export interface AdminJob {
   warnings: number;
 }
 
+export interface AdminTrafficPoint {
+  date: string;
+  views: number;
+  visitors: number;
+}
+
+export interface AdminTraffic {
+  days: number;
+  since: string;
+  views: number;
+  visitors: number;
+  prevViews: number;
+  prevVisitors: number;
+  todayViews: number;
+  todayVisitors: number;
+  series: AdminTrafficPoint[];
+}
+
+export interface AdminAuditEntry {
+  id: number;
+  adminEmail: string;
+  action: string;
+  target?: string | null;
+  detail?: string | null;
+  createdAt: string;
+}
+
+export interface AdminSystem {
+  database: string;
+  storage: string;
+  retentionHours: number;
+  analyticsRetentionDays: number;
+  googleSignIn: boolean;
+  adminCount: number;
+  freeMaxFiles: number;
+  freeMaxBytes: number;
+  proMaxFiles: number;
+  proMaxBytes: number;
+}
+
 export interface AdminOverview {
   totals: AdminTotals;
+  traffic: AdminTraffic;
   platformCounts: AdminPlatformCount[];
   recentUsers: AdminUser[];
   recentJobs: AdminJob[];
+  audit: AdminAuditEntry[];
+  settings: Record<string, string>;
+  system: AdminSystem;
+  generatedAt: string;
+}
+
+export interface AdminTopPage {
+  path: string;
+  views: number;
+  visitors: number;
+}
+
+export interface AdminSourceCount {
+  source: string;
+  views: number;
+}
+
+export interface AdminCountryCount {
+  country: string;
+  views: number;
+}
+
+export interface AdminDeviceCount {
+  device: string;
+  views: number;
+}
+
+export interface AdminBrowserCount {
+  browser: string;
+  views: number;
+}
+
+export interface AdminToolStat {
+  tool: string;
+  calls: number;
+  rows: number;
+  errors: number;
+  warnings: number;
+}
+
+export interface AdminFunnel {
+  signups: number;
+  jobs: number;
+  toolCalls: number;
+}
+
+export interface AdminAnalytics {
+  days: number;
+  traffic: AdminTraffic;
+  topPages: AdminTopPage[];
+  referrers: AdminSourceCount[];
+  countries: AdminCountryCount[];
+  devices: AdminDeviceCount[];
+  browsers: AdminBrowserCount[];
+  tools: AdminToolStat[];
+  funnel: AdminFunnel;
+}
+
+export interface AdminSettingsValues {
+  announcement_enabled: string;
+  announcement_message: string;
+  announcement_tone: string;
+  maintenance_enabled: string;
+  maintenance_message: string;
+}
+
+export interface AdminSettings {
+  values: AdminSettingsValues;
+  announcement: { enabled: boolean; message: string; tone: string };
+  maintenance: { enabled: boolean; message: string };
+}
+
+export interface SiteConfig {
+  announcement: { enabled: boolean; message: string; tone: string };
+  maintenance: { enabled: boolean; message: string };
 }
 
 export interface GoogleAuthConfig {

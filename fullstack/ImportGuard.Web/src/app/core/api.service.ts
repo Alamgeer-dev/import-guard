@@ -1,7 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AdminOverview, AnalysisResult, API_BASE, JobInfo, MapResult, TypeResult } from './config';
+import {
+  AdminAnalytics,
+  AdminAuditEntry,
+  AdminJob,
+  AdminOverview,
+  AdminSettings,
+  AdminSettingsValues,
+  AdminUser,
+  AnalysisResult,
+  API_BASE,
+  JobInfo,
+  MapResult,
+  SiteConfig,
+  TypeResult,
+} from './config';
 
 export interface EncodingOptions {
   fixMojibake: boolean;
@@ -58,7 +72,63 @@ export class ApiService {
     return this.http.get(this.downloadUrl(jobId, fileId, kind), { responseType: 'blob' });
   }
 
+  siteConfig(): Observable<SiteConfig> {
+    return this.http.get<SiteConfig>(`${API_BASE}/api/site/config`);
+  }
+
+  trackPageView(path: string, referrer: string): Observable<void> {
+    return this.http.post<void>(`${API_BASE}/api/analytics/pageview`, { path, referrer });
+  }
+
   adminOverview(): Observable<AdminOverview> {
     return this.http.get<AdminOverview>(`${API_BASE}/api/admin/overview`);
+  }
+
+  adminAnalytics(days: number): Observable<AdminAnalytics> {
+    return this.http.get<AdminAnalytics>(`${API_BASE}/api/admin/analytics?days=${days}`);
+  }
+
+  adminUsers(search = ''): Observable<AdminUser[]> {
+    return this.http.get<AdminUser[]>(
+      `${API_BASE}/api/admin/users?search=${encodeURIComponent(search)}`,
+    );
+  }
+
+  adminUpdateUser(id: number, patch: { plan?: string; disabled?: boolean }): Observable<{ ok: boolean }> {
+    return this.http.patch<{ ok: boolean }>(`${API_BASE}/api/admin/users/${id}`, patch);
+  }
+
+  adminDeleteUser(id: number): Observable<{ ok: boolean }> {
+    return this.http.delete<{ ok: boolean }>(`${API_BASE}/api/admin/users/${id}`);
+  }
+
+  adminJobs(status = ''): Observable<AdminJob[]> {
+    return this.http.get<AdminJob[]>(
+      `${API_BASE}/api/admin/jobs?status=${encodeURIComponent(status)}`,
+    );
+  }
+
+  adminRetryJob(id: number): Observable<{ ok: boolean }> {
+    return this.http.post<{ ok: boolean }>(`${API_BASE}/api/admin/jobs/${id}/retry`, {});
+  }
+
+  adminDeleteJob(id: number): Observable<{ ok: boolean }> {
+    return this.http.delete<{ ok: boolean }>(`${API_BASE}/api/admin/jobs/${id}`);
+  }
+
+  adminCleanup(): Observable<{ ok: boolean; files: number }> {
+    return this.http.post<{ ok: boolean; files: number }>(`${API_BASE}/api/admin/cleanup`, {});
+  }
+
+  adminSettings(): Observable<AdminSettings> {
+    return this.http.get<AdminSettings>(`${API_BASE}/api/admin/settings`);
+  }
+
+  adminSaveSettings(patch: Partial<AdminSettingsValues>): Observable<AdminSettings> {
+    return this.http.put<AdminSettings>(`${API_BASE}/api/admin/settings`, patch);
+  }
+
+  adminAudit(): Observable<AdminAuditEntry[]> {
+    return this.http.get<AdminAuditEntry[]>(`${API_BASE}/api/admin/audit?limit=100`);
   }
 }

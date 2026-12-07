@@ -80,6 +80,7 @@ Useful local environment variables:
 | `PRO_MAX_FILES` / `PRO_MAX_BYTES` | `50` / `50,000,000` | Pro plan bulk limits |
 | `ANON_TEXT_LIMIT` | `1,000,000` | Max bytes for anonymous text endpoints |
 | `RETENTION_HOURS` | `24` | How long generated files are kept |
+| `ANALYTICS_RETENTION_DAYS` | `180` | How long first-party page analytics are kept |
 | `ADMIN_EMAILS` | empty (admin disabled) | Comma-separated account emails allowed to open `/admin` and call admin API routes |
 
 ### Run the production build locally with Wrangler
@@ -135,6 +136,42 @@ routes entirely. The `/admin` page is `noindex`, excluded from the sitemap and
 only linked in the navigation for allowlisted accounts. For local Node
 development, set `ADMIN_EMAILS` in the shell environment; for `wrangler dev`,
 add it to `.dev.vars`.
+
+An allowlisted email must still exist as a normal account: register/sign in with
+that address first. The console is organised into six sections:
+
+| Section | What it does |
+| --- | --- |
+| Overview | KPI cards, 14-day traffic chart, runtime status, job outcomes, newest users/jobs, recent admin actions |
+| Analytics | 7/30/90-day views and visitors, top pages, referrers, countries, devices, browsers, tool usage, signup/job funnel |
+| Users | Search accounts, switch Free/Pro, suspend or re-enable access, delete an account with its jobs and files |
+| Jobs | Filter by status, inspect rows/errors/warnings, retry a job, delete a job with its temporary files |
+| Site settings | Announcement banner (info/success/warning) and maintenance notice shown on the public site, plan limits, storage cleanup |
+| Audit log | Every plan change, suspension, deletion, retry, cleanup and settings update with the acting admin email |
+
+Suspensions are enforced on every authenticated job route, so an already issued
+token stops working immediately. Admins cannot suspend or delete their own
+account, and admin accounts cannot be deleted from the console.
+
+### First-party analytics
+
+Traffic is measured without third-party scripts or cookies. The browser posts
+the current path and the external referrer to `/api/analytics/pageview`; the
+Worker ignores bots, assets, `/api` and `/admin`, derives the country, device
+and browser from the request, and stores a daily salted hash of IP + user agent
+instead of the address itself. The hash rotates every day, so it can count
+unique visitors but not follow anyone across days or sites. Records are deleted
+after `ANALYTICS_RETENTION_DAYS`.
+
+A daily cron trigger (`[triggers]` in `wrangler.toml`) runs the retention sweep
+in production: expired job files are deleted and analytics/audit rows older than
+the retention window are trimmed. The Node dev server also runs it hourly, and
+the console can trigger it manually from **Site settings → Storage cleanup**.
+
+Migration `0003_admin_console.sql` adds `page_views`, `tool_events`,
+`user_flags`, `site_settings` and `admin_audit`. Apply it with the command above;
+`ensureSchema` also creates the tables on a fresh database. (It is numbered
+`0003` because `0002_file_blobs.sql` was already applied to production.)
 
 ### 3. Optional: enable Sign in with Google
 
@@ -255,6 +292,15 @@ another deployment with `$env:API_BASE`.
 npm run smoke
 ```
 
+The admin console has its own end-to-end test. It starts a throwaway API
+instance with a temporary SQLite database and a test admin allowlist, then
+checks analytics capture, access control, account suspension, job retry/delete,
+site settings, the audit log and cleanup:
+
+```powershell
+npm run admin:smoke
+```
+
 ## API surface
 
 | Method | Route | Purpose |
@@ -265,6 +311,8 @@ npm run smoke
 | GET | `/api/auth/google/config` | Whether Google sign-in is configured |
 | POST | `/api/auth/google` | Verify a Google ID token, returns JWT |
 | GET | `/api/auth/me` | Current user (authorized) |
+| GET | `/api/site/config` | Public announcement/maintenance banner state |
+| POST | `/api/analytics/pageview` | First-party page view beacon (bots/assets ignored) |
 | GET | `/api/tools/profiles` | Destination profiles and required fields |
 | GET | `/api/tools/templates` | Column mapping templates |
 | POST | `/api/tools/validate` | Validate CSV text for a platform |
@@ -275,7 +323,22 @@ npm run smoke
 | GET | `/api/jobs` | List the current user's jobs |
 | GET | `/api/jobs/{id}` | Job detail |
 | GET | `/api/jobs/{id}/download/{fileId}?kind=corrected\|report` | Download results |
-| GET | `/api/admin/overview` | Aggregated stats for allowlisted admins only |
+| GET | `/api/admin/overview` | KPIs, traffic, runtime status and recent activity |
+| GET | `/api/admin/analytics?days=30` | Traffic series, top pages, referrers, countries, devices, tools, funnel |
+| GET | `/api/admin/users?search=` | Search accounts with job counts |
+| PATCH | `/api/admin/users/{id}` | Change plan (`Free`/`Pro`) or suspend/re-enable |
+| DELETE | `/api/admin/users/{id}` | Delete an account, its jobs and stored files |
+| GET | `/api/admin/jobs?status=` | List jobs with user, rows, errors and warnings |
+| POST | `/api/admin/jobs/{id}/retry` | Reset and re-queue a job |
+| DELETE | `/api/admin/jobs/{id}` | Delete a job and its stored files |
+| POST | `/api/admin/cleanup` | Expire old job files and trim old analytics |
+| GET | `/api/admin/settings` | Announcement/maintenance settings |
+| PUT | `/api/admin/settings` | Update announcement/maintenance settings |
+| GET | `/api/admin/audit?limit=50` | Admin action log |
+
+Every `/api/admin/*` route requires a bearer token for an allowlisted email.
+Anonymous callers get `401`; signed-in accounts that are not on the allowlist
+get `403`.
 
 Anonymous validation is capped by `ANON_TEXT_LIMIT` (1 MB). Bulk limits are
 enforced per plan (`Free` / `Pro`).
@@ -291,8 +354,13 @@ enforced per plan (`Free` / `Pro`).
   temporarily in D1 (or R2 when configured).
 - Generated files are removed after `RETENTION_HOURS`.
 - Admin access is an email allowlist (`ADMIN_EMAILS`) checked on every admin API
-  request. The admin overview shows account emails and aggregate job statistics,
-  never uploaded file contents.
+  request. The admin console can change plans, suspend or delete accounts, retry
+  or delete jobs, edit site banners and purge expired files; every action is
+  written to the `admin_audit` table. It shows account emails and job
+  statistics, never uploaded file contents.
+- First-party analytics store only path, referrer host, country, device, browser
+  and a daily-rotating salted visitor hash. No cookies, IP addresses or file
+  contents are stored.
 - Bearer tokens are stored in `localStorage` by the Angular client.
 
 ## Verified flows
@@ -308,3 +376,6 @@ enforced per plan (`Free` / `Pro`).
   worker writes corrected/report CSV, and downloads use the bearer token.
 - `npm run smoke` passes against the local Node API and against the Worker on
   local D1 with D1-backed file storage (`wrangler dev`).
+- `npm run admin:smoke` passes: analytics ignores bots and `/admin`, non-admins
+  get `403`, suspended tokens stop working, plans/suspensions/deletions are
+  audited, job retry/delete and site settings round-trip.

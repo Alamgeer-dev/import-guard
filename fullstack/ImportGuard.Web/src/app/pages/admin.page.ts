@@ -1,258 +1,137 @@
-import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ApiService } from '../core/api.service';
 import { AuthService } from '../core/auth.service';
-import { AdminOverview } from '../core/config';
+import {
+  AdminAnalytics,
+  AdminAuditEntry,
+  AdminJob,
+  AdminOverview,
+  AdminSettings,
+  AdminSettingsValues,
+  AdminTrafficPoint,
+  AdminUser,
+} from '../core/config';
+import { ToastService } from '../core/toast.service';
+
+type AdminTab = 'overview' | 'analytics' | 'users' | 'jobs' | 'settings' | 'audit';
+
+interface TabItem {
+  id: AdminTab;
+  label: string;
+  icon: string;
+}
 
 @Component({
   selector: 'app-admin',
-  imports: [RouterLink, DatePipe],
-  template: `
-    <section class="container pagehead">
-      <div class="crumbs"><a routerLink="/">Home</a> / <a routerLink="/dashboard">Dashboard</a> / Admin</div>
-      <div class="eyebrow">Private console</div>
-      <h1>Admin overview.</h1>
-      <p>
-        Signed in as <strong>{{ user()?.email }}</strong>. This page is limited to the configured admin
-        allowlist and is excluded from search engines.
-      </p>
-    </section>
-
-    <section class="section" style="border-top:0;padding-top:24px">
-      <div class="container">
-        @if (loading()) {
-          <div class="empty-state">Loading admin data…</div>
-        } @else if (error()) {
-          <div class="result-note error">
-            <b style="color:var(--red)">Could not load admin data.</b> {{ error() }}
-          </div>
-          <div class="controls" style="margin-top:14px">
-            <button class="btn primary" type="button" (click)="load()">Try again</button>
-          </div>
-        } @else if (overview(); as data) {
-          <div class="admin-stats">
-            <div class="admin-stat">
-              <span class="eyebrow">Users</span>
-              <b>{{ data.totals.users }}</b>
-            </div>
-            <div class="admin-stat">
-              <span class="eyebrow">Jobs</span>
-              <b>{{ data.totals.jobs }}</b>
-            </div>
-            <div class="admin-stat">
-              <span class="eyebrow">Files</span>
-              <b>{{ data.totals.files }}</b>
-            </div>
-            <div class="admin-stat">
-              <span class="eyebrow">Rows processed</span>
-              <b>{{ data.totals.rowsProcessed }}</b>
-            </div>
-            <div class="admin-stat">
-              <span class="eyebrow">Errors found</span>
-              <b class="bad">{{ data.totals.errors }}</b>
-            </div>
-            <div class="admin-stat">
-              <span class="eyebrow">Warnings</span>
-              <b class="warn">{{ data.totals.warnings }}</b>
-            </div>
-          </div>
-
-          <div class="grid two" style="align-items:start">
-            <div class="card admin-card">
-              <div class="admin-card-head">
-                <div>
-                  <div class="eyebrow">Queue health</div>
-                  <h2>Jobs by status</h2>
-                </div>
-                <button class="btn sm" type="button" (click)="load()" [disabled]="loading()">Refresh</button>
-              </div>
-              <div class="admin-bars">
-                <div class="admin-bar"><span>Completed</span><i class="ok" style="width:100%"></i><b>{{ data.totals.completed }}</b></div>
-                <div class="admin-bar"><span>Active</span><i class="warn" style="width:100%"></i><b>{{ data.totals.active }}</b></div>
-                <div class="admin-bar"><span>Failed</span><i class="bad" style="width:100%"></i><b>{{ data.totals.failed }}</b></div>
-              </div>
-            </div>
-
-            <div class="card admin-card">
-              <div class="admin-card-head">
-                <div>
-                  <div class="eyebrow">Destinations</div>
-                  <h2>Jobs by platform</h2>
-                </div>
-              </div>
-              @if (data.platformCounts.length === 0) {
-                <div class="empty-state">No jobs have been created yet.</div>
-              } @else {
-                <div class="admin-bars">
-                  @for (item of data.platformCounts; track item.platform) {
-                    <div class="admin-bar">
-                      <span class="cap">{{ item.platform }}</span>
-                      <i style="width:100%"></i>
-                      <b>{{ item.count }}</b>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-
-          <div class="card admin-card" style="margin-top:18px">
-            <div class="admin-card-head">
-              <div>
-                <div class="eyebrow">Accounts</div>
-                <h2>Recent users</h2>
-              </div>
-              <span class="muted">Latest 12</span>
-            </div>
-            @if (data.recentUsers.length === 0) {
-              <div class="empty-state">No accounts yet.</div>
-            } @else {
-              <div class="tablewrap" style="max-height:none">
-                <table>
-                  <thead>
-                    <tr><th>Email</th><th>Plan</th><th>Joined</th><th>Jobs</th></tr>
-                  </thead>
-                  <tbody>
-                    @for (item of data.recentUsers; track item.id) {
-                      <tr>
-                        <td>{{ item.email }}</td>
-                        <td><span class="tag">{{ item.plan }}</span></td>
-                        <td class="mono">{{ item.createdAt | date:'mediumDate' }}</td>
-                        <td class="mono">{{ item.jobs }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </div>
-
-          <div class="card admin-card" style="margin-top:18px">
-            <div class="admin-card-head">
-              <div>
-                <div class="eyebrow">Activity</div>
-                <h2>Recent jobs</h2>
-              </div>
-              <span class="muted">Latest 20</span>
-            </div>
-            @if (data.recentJobs.length === 0) {
-              <div class="empty-state">No jobs yet.</div>
-            } @else {
-              <div class="tablewrap" style="max-height:520px">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Job</th><th>User</th><th>Platform</th><th>Status</th>
-                      <th>Files</th><th>Rows</th><th>Errors</th><th>Warnings</th><th>Created</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (job of data.recentJobs; track job.id) {
-                      <tr>
-                        <td class="mono">#{{ job.id }}</td>
-                        <td>{{ job.userEmail || '—' }}</td>
-                        <td><span class="tag">{{ job.platform }}</span></td>
-                        <td><span class="badge" [class.ok]="job.status === 'Completed'" [class.warn]="job.status === 'Queued' || job.status === 'Running'" [class.error]="job.status === 'Failed'">{{ job.status }}</span></td>
-                        <td class="mono">{{ job.files }}</td>
-                        <td class="mono">{{ job.rowsProcessed }}</td>
-                        <td class="mono">{{ job.errors }}</td>
-                        <td class="mono">{{ job.warnings }}</td>
-                        <td class="mono">{{ job.createdAt | date:'short' }}</td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
-            }
-          </div>
-
-          <p class="muted" style="margin-top:18px;font-size:12.5px">
-            Admin data includes account emails and aggregate job statistics. Uploaded file contents are
-            never shown here; temporary job files are deleted automatically after the retention window.
-          </p>
-        }
-      </div>
-    </section>
-  `,
-  styles: [`
-    .admin-stats {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .admin-stat {
-      padding: 16px 18px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: var(--surface);
-      box-shadow: var(--shadow-sm);
-    }
-    .admin-stat b {
-      display: block;
-      margin-top: 6px;
-      font-family: var(--font-display);
-      font-size: clamp(22px, 2.4vw, 30px);
-      letter-spacing: -1px;
-      line-height: 1.1;
-    }
-    .admin-stat b.bad { color: var(--red); }
-    .admin-stat b.warn { color: var(--amber); }
-    .admin-card { padding: 22px; }
-    .admin-card:hover { transform: none; box-shadow: var(--shadow-sm); }
-    .admin-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .admin-card-head h2 { font-size: 20px; margin: 4px 0 0; letter-spacing: -.6px; }
-    .admin-bars { display: grid; gap: 10px; }
-    .admin-bar {
-      display: grid;
-      grid-template-columns: 120px minmax(0, 1fr) 48px;
-      align-items: center;
-      gap: 10px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .admin-bar b { text-align: right; color: var(--text); font-family: var(--font-mono); font-size: 12.5px; }
-    .admin-bar i {
-      display: block;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--primary-soft);
-      border: 1px solid #e0e7ff;
-      opacity: .85;
-    }
-    .admin-bar i.ok { background: #ecfdf5; border-color: #a7f3d0; }
-    .admin-bar i.warn { background: #fffbeb; border-color: #fde68a; }
-    .admin-bar i.bad { background: #fef2f2; border-color: #fecaca; }
-    .admin-bar .cap { text-transform: capitalize; color: var(--text-2); font-weight: 600; }
-    @media (max-width: 1100px) {
-      .admin-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 560px) {
-      .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .admin-bar { grid-template-columns: 96px minmax(0, 1fr) 40px; }
-    }
-  `]
+  imports: [RouterLink, DatePipe, DecimalPipe],
+  templateUrl: './admin.page.html',
+  styleUrl: './admin.page.css',
 })
 export class AdminPage {
+  readonly tab = signal<AdminTab>('overview');
   readonly overview = signal<AdminOverview | null>(null);
+  readonly analytics = signal<AdminAnalytics | null>(null);
+  readonly users = signal<AdminUser[]>([]);
+  readonly jobs = signal<AdminJob[]>([]);
+  readonly settings = signal<AdminSettings | null>(null);
+  readonly settingsDraft = signal<AdminSettingsValues | null>(null);
+  readonly audit = signal<AdminAuditEntry[]>([]);
+
   readonly loading = signal(true);
+  readonly saving = signal(false);
   readonly error = signal('');
+  readonly search = signal('');
+  readonly jobStatus = signal('');
+  readonly range = signal(30);
+  readonly busyId = signal<number | null>(null);
   readonly user = inject(AuthService).user;
 
+  readonly tabs: TabItem[] = [
+    { id: 'overview', label: 'Overview', icon: '◎' },
+    { id: 'analytics', label: 'Analytics', icon: '▤' },
+    { id: 'users', label: 'Users', icon: '☷' },
+    { id: 'jobs', label: 'Jobs', icon: '⇅' },
+    { id: 'settings', label: 'Site settings', icon: '⚙' },
+    { id: 'audit', label: 'Audit log', icon: '◷' },
+  ];
+
+  readonly title = computed(() => {
+    const found = this.tabs.find(item => item.id === this.tab());
+    return found ? found.label : 'Admin';
+  });
+
+  readonly subtitle = computed(() => {
+    switch (this.tab()) {
+      case 'analytics':
+        return 'Traffic, sources, countries and tool usage for the public site.';
+      case 'users':
+        return 'Search accounts, change plans, suspend access or remove an account.';
+      case 'jobs':
+        return 'Inspect bulk validation jobs, retry failures and clean up temporary files.';
+      case 'settings':
+        return 'Announcement banner, maintenance notice and runtime configuration.';
+      case 'audit':
+        return 'Every destructive or configuration action performed from this console.';
+      default:
+        return 'A single control surface for traffic, accounts, jobs and site health.';
+    }
+  });
+
+  readonly chartViews = computed(() =>
+    this.overview()?.traffic.series.map(point => point.views) ?? [],
+  );
+  readonly chartVisitors = computed(() =>
+    this.overview()?.traffic.series.map(point => point.visitors) ?? [],
+  );
+  readonly generatedLabel = computed(() => {
+    const at = this.overview()?.generatedAt;
+    return at ? `Snapshot ${new Date(at).toLocaleString()}` : '';
+  });
+
   private readonly api = inject(ApiService);
+  private readonly toast = inject(ToastService);
 
   constructor() {
-    this.load();
+    this.loadOverview();
   }
 
-  load(): void {
+  setTab(tab: AdminTab): void {
+    this.tab.set(tab);
+    this.error.set('');
+
+    if (tab === 'overview' && !this.overview()) this.loadOverview();
+    if (tab === 'analytics' && !this.analytics()) this.loadAnalytics(this.range());
+    if (tab === 'users' && !this.users().length) this.loadUsers();
+    if (tab === 'jobs' && !this.jobs().length) this.loadJobs(this.jobStatus());
+    if (tab === 'settings') this.loadSettings();
+    if (tab === 'audit') this.loadAudit();
+  }
+
+  refresh(): void {
+    switch (this.tab()) {
+      case 'analytics':
+        this.loadAnalytics(this.range());
+        break;
+      case 'users':
+        this.loadUsers();
+        break;
+      case 'jobs':
+        this.loadJobs(this.jobStatus());
+        break;
+      case 'settings':
+        this.loadSettings();
+        break;
+      case 'audit':
+        this.loadAudit();
+        break;
+      default:
+        this.loadOverview();
+    }
+  }
+
+  loadOverview(): void {
     this.loading.set(true);
     this.error.set('');
     this.api.adminOverview().subscribe({
@@ -260,10 +139,277 @@ export class AdminPage {
         this.overview.set(data);
         this.loading.set(false);
       },
-      error: err => {
+      error: err => this.fail(err),
+    });
+  }
+
+  loadAnalytics(days: number): void {
+    this.range.set(days);
+    this.loading.set(true);
+    this.error.set('');
+    this.api.adminAnalytics(days).subscribe({
+      next: data => {
+        this.analytics.set(data);
         this.loading.set(false);
-        this.error.set(err?.error?.message || 'The admin API did not respond. Please try again.');
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  loadUsers(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.adminUsers(this.search()).subscribe({
+      next: data => {
+        this.users.set(data);
+        this.loading.set(false);
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  loadJobs(status = this.jobStatus()): void {
+    this.jobStatus.set(status);
+    this.loading.set(true);
+    this.error.set('');
+    this.api.adminJobs(status).subscribe({
+      next: data => {
+        this.jobs.set(data);
+        this.loading.set(false);
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  loadSettings(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.adminSettings().subscribe({
+      next: data => {
+        this.applySettings(data);
+        this.loading.set(false);
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  loadAudit(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.api.adminAudit().subscribe({
+      next: data => {
+        this.audit.set(data);
+        this.loading.set(false);
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  updatePlan(user: AdminUser, plan: string): void {
+    if (plan === user.plan) return;
+    this.busyId.set(user.id);
+    this.api.adminUpdateUser(user.id, { plan }).subscribe({
+      next: () => {
+        this.users.update(list => list.map(item => (item.id === user.id ? { ...item, plan } : item)));
+        this.busyId.set(null);
+        this.toast.show(`${user.email} moved to the ${plan} plan.`);
+      },
+      error: err => {
+        this.busyId.set(null);
+        this.toast.show(this.messageFrom(err));
       },
     });
+  }
+
+  toggleDisabled(user: AdminUser): void {
+    const disabled = !user.disabled;
+    this.busyId.set(user.id);
+    this.api.adminUpdateUser(user.id, { disabled }).subscribe({
+      next: () => {
+        this.users.update(list =>
+          list.map(item => (item.id === user.id ? { ...item, disabled: disabled ? 1 : 0 } : item)),
+        );
+        this.busyId.set(null);
+        this.toast.show(`${user.email} ${disabled ? 'suspended' : 're-enabled'}.`);
+      },
+      error: err => {
+        this.busyId.set(null);
+        this.toast.show(this.messageFrom(err));
+      },
+    });
+  }
+
+  deleteUser(user: AdminUser): void {
+    if (!window.confirm(`Delete ${user.email} and all of their jobs? This cannot be undone.`)) return;
+    this.busyId.set(user.id);
+    this.api.adminDeleteUser(user.id).subscribe({
+      next: () => {
+        this.users.update(list => list.filter(item => item.id !== user.id));
+        this.busyId.set(null);
+        this.toast.show(`${user.email} was deleted.`);
+      },
+      error: err => {
+        this.busyId.set(null);
+        this.toast.show(this.messageFrom(err));
+      },
+    });
+  }
+
+  retryJob(job: AdminJob): void {
+    this.busyId.set(job.id);
+    this.api.adminRetryJob(job.id).subscribe({
+      next: () => {
+        this.jobs.update(list =>
+          list.map(item =>
+            item.id === job.id
+              ? { ...item, status: 'Queued', completedAt: null, errorMessage: null, errors: 0, warnings: 0 }
+              : item,
+          ),
+        );
+        this.busyId.set(null);
+        this.toast.show(`Job #${job.id} queued again.`);
+      },
+      error: err => {
+        this.busyId.set(null);
+        this.toast.show(this.messageFrom(err));
+      },
+    });
+  }
+
+  deleteJob(job: AdminJob): void {
+    if (!window.confirm(`Delete job #${job.id} and its temporary files?`)) return;
+    this.busyId.set(job.id);
+    this.api.adminDeleteJob(job.id).subscribe({
+      next: () => {
+        this.jobs.update(list => list.filter(item => item.id !== job.id));
+        this.busyId.set(null);
+        this.toast.show(`Job #${job.id} was deleted.`);
+      },
+      error: err => {
+        this.busyId.set(null);
+        this.toast.show(this.messageFrom(err));
+      },
+    });
+  }
+
+  cleanup(): void {
+    this.loading.set(true);
+    this.api.adminCleanup().subscribe({
+      next: result => {
+        this.loading.set(false);
+        this.toast.show(`Cleanup finished. ${result.files} expired file(s) removed.`);
+        this.loadOverview();
+      },
+      error: err => this.fail(err),
+    });
+  }
+
+  settingsEnabled(key: 'announcement_enabled' | 'maintenance_enabled'): boolean {
+    return this.settingsDraft()?.[key] === '1';
+  }
+
+  setSetting(key: keyof AdminSettingsValues, value: string): void {
+    const draft = this.settingsDraft();
+    if (!draft) return;
+    this.settingsDraft.set({ ...draft, [key]: value });
+  }
+
+  toggleSetting(key: 'announcement_enabled' | 'maintenance_enabled', checked: boolean): void {
+    this.setSetting(key, checked ? '1' : '0');
+  }
+
+  saveSettings(event: Event): void {
+    event.preventDefault();
+    const draft = this.settingsDraft();
+    if (!draft) return;
+
+    this.saving.set(true);
+    this.api.adminSaveSettings(draft).subscribe({
+      next: data => {
+        this.applySettings(data);
+        this.saving.set(false);
+        this.toast.show('Site settings saved.');
+      },
+      error: err => {
+        this.saving.set(false);
+        this.toast.show(this.messageFrom(err));
+      },
+    });
+  }
+
+  values(series: AdminTrafficPoint[], key: 'views' | 'visitors'): number[] {
+    return series.map(point => point[key]);
+  }
+
+  linePath(values: number[]): string {
+    if (!values.length) return '';
+    const max = Math.max(1, ...values);
+    const step = values.length > 1 ? 600 / (values.length - 1) : 600;
+    return values
+      .map((value, index) => {
+        const x = (index * step).toFixed(1);
+        const y = (168 - (value / max) * 148).toFixed(1);
+        return `${index === 0 ? 'M' : 'L'}${x},${y}`;
+      })
+      .join(' ');
+  }
+
+  areaPath(values: number[]): string {
+    const line = this.linePath(values);
+    return line ? `${line} L600,180 L0,180 Z` : '';
+  }
+
+  barWidth(value: number, max: number): string {
+    if (!max) return '0%';
+    return `${Math.max(2, Math.round((value / max) * 100))}%`;
+  }
+
+  maxValue(values: Array<{ views: number }> | undefined): number {
+    return Math.max(1, ...(values ?? []).map(item => item.views));
+  }
+
+  maxToolCalls(values: Array<{ calls: number }> | undefined): number {
+    return Math.max(1, ...(values ?? []).map(item => item.calls));
+  }
+
+  delta(now: number, previous: number): string {
+    if (!previous) return now ? 'new' : '0%';
+    const change = ((now - previous) / previous) * 100;
+    return `${change >= 0 ? '+' : ''}${change.toFixed(0)}%`;
+  }
+
+  deltaClass(now: number, previous: number): string {
+    if (!previous) return now ? 'up' : 'flat';
+    return now >= previous ? 'up' : 'down';
+  }
+
+  fmtBytes(bytes: number): string {
+    const value = Number(bytes) || 0;
+    if (value < 1024) return `${value} B`;
+    if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+    if (value < 1024 * 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(value / (1024 * 1024 * 1024)).toFixed(2)} GB`;
+  }
+
+  fmtPlatform(value: string): string {
+    if (!value) return 'generic';
+    return value.charAt(0).toUpperCase() + value.slice(1);
+  }
+
+  private applySettings(data: AdminSettings): void {
+    this.settings.set(data);
+    this.settingsDraft.set({ ...data.values });
+  }
+
+  private fail(err: unknown): void {
+    this.loading.set(false);
+    this.error.set(this.messageFrom(err));
+    this.toast.show(this.messageFrom(err));
+  }
+
+  private messageFrom(err: unknown): string {
+    const anyErr = err as { status?: number; error?: { message?: string } };
+    if (anyErr?.status === 0) return 'The API is unavailable. Check your connection.';
+    return anyErr?.error?.message || 'Something went wrong. Please try again.';
   }
 }

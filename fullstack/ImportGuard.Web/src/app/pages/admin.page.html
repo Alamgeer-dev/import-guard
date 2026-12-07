@@ -1,0 +1,684 @@
+<div class="admin-shell">
+  <aside class="admin-side">
+    <div class="admin-brand">
+      <span class="admin-mark">IG</span>
+      <div>
+        <b>ImportGuard</b>
+        <small>Site control panel</small>
+      </div>
+    </div>
+
+    <nav class="admin-nav" aria-label="Admin sections">
+      @for (item of tabs; track item.id) {
+        <button
+          type="button"
+          [class.active]="tab() === item.id"
+          (click)="setTab(item.id)"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          {{ item.label }}
+        </button>
+      }
+    </nav>
+
+    <div class="admin-side-foot">
+      <div class="who">
+        <span>Signed in as</span>
+        <b>{{ user()?.email }}</b>
+      </div>
+      <a class="btn sm" routerLink="/dashboard">User dashboard</a>
+      <a class="admin-site-link" routerLink="/">View public site →</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <header class="admin-head">
+      <div>
+        <div class="crumbs"><a routerLink="/">Home</a> / Admin / {{ title() }}</div>
+        <h1>{{ title() }}</h1>
+        <p>{{ subtitle() }}</p>
+      </div>
+      <div class="admin-head-actions">
+        <span class="live"><i></i> Live</span>
+        <button class="btn sm" type="button" (click)="refresh()" [disabled]="loading()">Refresh</button>
+      </div>
+    </header>
+
+    @if (error()) {
+      <div class="result-note error admin-error">
+        <b>Could not load this section.</b> {{ error() }}
+      </div>
+    }
+
+    @if (loading()) {
+      <div class="empty-state admin-loading">Loading admin data…</div>
+    }
+
+    @switch (tab()) {
+      @case ('overview') {
+        @if (overview(); as o) {
+          <section class="kpi-grid">
+            <article class="kpi">
+              <span>Total users</span>
+              <b>{{ o.totals.users | number }}</b>
+              <small>{{ o.totals.newUsers | number }} new in 7 days</small>
+            </article>
+            <article class="kpi">
+              <span>Page views</span>
+              <b>{{ o.totals.pageViews | number }}</b>
+              <small>{{ o.traffic.todayViews | number }} today</small>
+            </article>
+            <article class="kpi">
+              <span>Unique visitors</span>
+              <b>{{ o.totals.visitors | number }}</b>
+              <small>{{ o.traffic.todayVisitors | number }} today</small>
+            </article>
+            <article class="kpi">
+              <span>Bulk jobs</span>
+              <b>{{ o.totals.jobs | number }}</b>
+              <small>{{ o.totals.active | number }} queued or running</small>
+            </article>
+            <article class="kpi">
+              <span>Tool runs</span>
+              <b>{{ o.totals.toolCalls | number }}</b>
+              <small>single-file validations and repairs</small>
+            </article>
+            <article class="kpi">
+              <span>Issues caught</span>
+              <b>{{ o.totals.errors | number }}</b>
+              <small>{{ o.totals.warnings | number }} warnings</small>
+            </article>
+          </section>
+
+          <section class="admin-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Traffic</span>
+                  <h2>Last 14 days</h2>
+                </div>
+                <button class="link-button" type="button" (click)="setTab('analytics')">Full analytics →</button>
+              </div>
+              <div class="chart-wrap">
+                <svg class="traffic-chart" viewBox="0 0 600 180" preserveAspectRatio="none" aria-label="Page views and unique visitors">
+                  <line x1="0" y1="20" x2="600" y2="20" class="grid" />
+                  <line x1="0" y1="70" x2="600" y2="70" class="grid" />
+                  <line x1="0" y1="120" x2="600" y2="120" class="grid" />
+                  <line x1="0" y1="168" x2="600" y2="168" class="axis" />
+                  <path [attr.d]="areaPath(chartViews())" class="area" />
+                  <path [attr.d]="linePath(chartViews())" class="line views" />
+                  <path [attr.d]="linePath(chartVisitors())" class="line visitors" />
+                </svg>
+                @if (o.traffic.views === 0) {
+                  <div class="chart-empty">No page views recorded yet. Analytics starts collecting after the next deploy.</div>
+                }
+              </div>
+              <div class="chart-legend">
+                <span><i class="dot views"></i>Views <b>{{ o.traffic.views | number }}</b></span>
+                <span><i class="dot visitors"></i>Visitors <b>{{ o.traffic.visitors | number }}</b></span>
+                <span class="muted">{{ o.traffic.days }} day window</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Health</span>
+                  <h2>Runtime status</h2>
+                </div>
+                <span class="badge ok">Operational</span>
+              </div>
+              <div class="sys-list">
+                <div><span>Database</span><b>{{ o.system.database }}</b></div>
+                <div><span>File storage</span><b>{{ o.system.storage }}</b></div>
+                <div><span>Admin accounts</span><b>{{ o.system.adminCount }}</b></div>
+                <div><span>Google sign-in</span><b>{{ o.system.googleSignIn ? 'Enabled' : 'Disabled' }}</b></div>
+                <div><span>Job file retention</span><b>{{ o.system.retentionHours }} hours</b></div>
+                <div><span>Analytics retention</span><b>{{ o.system.analyticsRetentionDays }} days</b></div>
+                <div><span>Storage used</span><b>{{ fmtBytes(o.totals.storageBytes) }}</b></div>
+                <div><span>Generated</span><b>{{ o.generatedAt | date:'short' }}</b></div>
+              </div>
+            </article>
+          </section>
+
+          <section class="admin-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Destinations</span>
+                  <h2>Jobs by platform</h2>
+                </div>
+              </div>
+              @if (o.platformCounts.length === 0) {
+                <div class="empty-state">No jobs have been created yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (item of o.platformCounts; track item.platform) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ fmtPlatform(item.platform) }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(item.count, o.totals.jobs)"></i></span>
+                      <b>{{ item.count | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Quality</span>
+                  <h2>Job outcomes</h2>
+                </div>
+              </div>
+              <div class="quality-stats">
+                <div><span>Completed</span><b class="ok">{{ o.totals.completed | number }}</b></div>
+                <div><span>Active</span><b class="warn">{{ o.totals.active | number }}</b></div>
+                <div><span>Failed</span><b class="bad">{{ o.totals.failed | number }}</b></div>
+                <div><span>Suspended users</span><b>{{ o.totals.suspendedUsers | number }}</b></div>
+                <div><span>Pro accounts</span><b>{{ o.totals.proUsers | number }}</b></div>
+                <div><span>Rows processed</span><b>{{ o.totals.rowsProcessed | number }}</b></div>
+              </div>
+              <button class="btn sm" type="button" style="margin-top:16px" (click)="cleanup()" [disabled]="loading()">
+                Run storage cleanup
+              </button>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Accounts</span>
+                <h2>Newest users</h2>
+              </div>
+              <button class="link-button" type="button" (click)="setTab('users')">Manage users →</button>
+            </div>
+            @if (o.recentUsers.length === 0) {
+              <div class="empty-state">No accounts yet.</div>
+            } @else {
+              <div class="tablewrap admin-tablewrap">
+                <table>
+                  <thead>
+                    <tr><th>Email</th><th>Plan</th><th>Status</th><th>Jobs</th><th>Joined</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (item of o.recentUsers; track item.id) {
+                      <tr>
+                        <td>{{ item.email }}</td>
+                        <td><span class="tag">{{ item.plan }}</span></td>
+                        <td><span class="badge" [class.error]="item.disabled">{{ item.disabled ? 'Suspended' : 'Active' }}</span></td>
+                        <td class="mono">{{ item.jobs | number }}</td>
+                        <td class="mono">{{ item.createdAt | date:'mediumDate' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Activity</span>
+                <h2>Newest jobs</h2>
+              </div>
+              <button class="link-button" type="button" (click)="setTab('jobs')">Manage jobs →</button>
+            </div>
+            @if (o.recentJobs.length === 0) {
+              <div class="empty-state">No jobs yet.</div>
+            } @else {
+              <div class="tablewrap admin-tablewrap">
+                <table>
+                  <thead>
+                    <tr><th>Job</th><th>User</th><th>Platform</th><th>Status</th><th>Files</th><th>Errors</th><th>Created</th></tr>
+                  </thead>
+                  <tbody>
+                    @for (job of o.recentJobs; track job.id) {
+                      <tr>
+                        <td class="mono">#{{ job.id }}</td>
+                        <td>{{ job.userEmail || '—' }}</td>
+                        <td><span class="tag">{{ job.platform }}</span></td>
+                        <td>
+                          <span class="badge" [class.ok]="job.status === 'Completed'" [class.warn]="job.status === 'Queued' || job.status === 'Running'" [class.error]="job.status === 'Failed'">{{ job.status }}</span>
+                        </td>
+                        <td class="mono">{{ job.files }}</td>
+                        <td class="mono">{{ job.errors | number }}</td>
+                        <td class="mono">{{ job.createdAt | date:'short' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            }
+          </section>
+
+          @if (o.audit.length) {
+            <section class="panel">
+              <div class="panel-head">
+                <div>
+                  <span class="eyebrow">Admin</span>
+                  <h2>Recent console actions</h2>
+                </div>
+                <button class="link-button" type="button" (click)="setTab('audit')">Full audit log →</button>
+              </div>
+              <div class="audit-list">
+                @for (entry of o.audit; track entry.id) {
+                  <div class="audit-row">
+                    <span class="tag">{{ entry.action }}</span>
+                    <span>{{ entry.target || entry.detail || '—' }}</span>
+                    <span class="muted">{{ entry.adminEmail }}</span>
+                    <span class="mono">{{ entry.createdAt | date:'short' }}</span>
+                  </div>
+                }
+              </div>
+            </section>
+          }
+        }
+      }
+
+      @case ('analytics') {
+        <div class="range-bar">
+          @for (days of [7, 30, 90]; track days) {
+            <button type="button" [class.active]="range() === days" (click)="loadAnalytics(days)">{{ days }} days</button>
+          }
+          <span class="muted">First-party, cookie-free analytics. No file contents are recorded.</span>
+        </div>
+
+        @if (analytics(); as a) {
+          <section class="kpi-grid">
+            <article class="kpi">
+              <span>Page views</span>
+              <b>{{ a.traffic.views | number }}</b>
+              <small><span class="delta" [class.down]="deltaClass(a.traffic.views, a.traffic.prevViews) === 'down'">{{ delta(a.traffic.views, a.traffic.prevViews) }}</span> vs previous {{ a.days }} days</small>
+            </article>
+            <article class="kpi">
+              <span>Unique visitors</span>
+              <b>{{ a.traffic.visitors | number }}</b>
+              <small><span class="delta" [class.down]="deltaClass(a.traffic.visitors, a.traffic.prevVisitors) === 'down'">{{ delta(a.traffic.visitors, a.traffic.prevVisitors) }}</span> vs previous {{ a.days }} days</small>
+            </article>
+            <article class="kpi">
+              <span>Today</span>
+              <b>{{ a.traffic.todayViews | number }}</b>
+              <small>{{ a.traffic.todayVisitors | number }} visitors today</small>
+            </article>
+            <article class="kpi">
+              <span>New signups</span>
+              <b>{{ a.funnel.signups | number }}</b>
+              <small>{{ a.funnel.jobs | number }} bulk jobs created</small>
+            </article>
+            <article class="kpi">
+              <span>Tool runs</span>
+              <b>{{ a.funnel.toolCalls | number }}</b>
+              <small>validator, mapper, types, encoding</small>
+            </article>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">Traffic trend</span>
+                <h2>Views and visitors</h2>
+              </div>
+              <div class="chart-legend inline">
+                <span><i class="dot views"></i>Views</span>
+                <span><i class="dot visitors"></i>Visitors</span>
+              </div>
+            </div>
+            <div class="chart-wrap big">
+              <svg class="traffic-chart" viewBox="0 0 600 180" preserveAspectRatio="none">
+                <line x1="0" y1="20" x2="600" y2="20" class="grid" />
+                <line x1="0" y1="70" x2="600" y2="70" class="grid" />
+                <line x1="0" y1="120" x2="600" y2="120" class="grid" />
+                <line x1="0" y1="168" x2="600" y2="168" class="axis" />
+                <path [attr.d]="areaPath(values(a.traffic.series, 'views'))" class="area" />
+                <path [attr.d]="linePath(values(a.traffic.series, 'views'))" class="line views" />
+                <path [attr.d]="linePath(values(a.traffic.series, 'visitors'))" class="line visitors" />
+              </svg>
+              @if (a.traffic.views === 0) {
+                <div class="chart-empty">No traffic recorded in this range yet.</div>
+              }
+            </div>
+            <div class="axis-labels">
+              <span>{{ a.traffic.series[0]?.date }}</span>
+              <span>{{ a.traffic.series[a.traffic.series.length - 1]?.date }}</span>
+            </div>
+          </section>
+
+          <section class="admin-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Content</span><h2>Top pages</h2></div>
+              </div>
+              @if (a.topPages.length === 0) {
+                <div class="empty-state">No page views recorded yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (page of a.topPages; track page.path) {
+                    <div class="bar-row">
+                      <span class="bar-label path">{{ page.path }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(page.views, maxValue(a.topPages))"></i></span>
+                      <b>{{ page.views | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Acquisition</span><h2>Referrers</h2></div>
+              </div>
+              @if (a.referrers.length === 0) {
+                <div class="empty-state">No referrer data yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (item of a.referrers; track item.source) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ item.source }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(item.views, maxValue(a.referrers))"></i></span>
+                      <b>{{ item.views | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+          </section>
+
+          <section class="admin-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Audience</span><h2>Countries</h2></div>
+              </div>
+              @if (a.countries.length === 0) {
+                <div class="empty-state">No country data yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (item of a.countries; track item.country) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ item.country }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(item.views, maxValue(a.countries))"></i></span>
+                      <b>{{ item.views | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Audience</span><h2>Devices</h2></div>
+              </div>
+              @if (a.devices.length === 0) {
+                <div class="empty-state">No device data yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (item of a.devices; track item.device) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ item.device }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(item.views, maxValue(a.devices))"></i></span>
+                      <b>{{ item.views | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+          </section>
+
+          <section class="admin-grid two">
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Product</span><h2>Tool usage</h2></div>
+              </div>
+              @if (a.tools.length === 0) {
+                <div class="empty-state">No tool activity in this range.</div>
+              } @else {
+                <div class="tablewrap admin-tablewrap">
+                  <table>
+                    <thead><tr><th>Tool</th><th>Calls</th><th>Rows</th><th>Errors</th><th>Warnings</th></tr></thead>
+                    <tbody>
+                      @for (tool of a.tools; track tool.tool) {
+                        <tr>
+                          <td><span class="tag">{{ tool.tool }}</span></td>
+                          <td class="mono">{{ tool.calls | number }}</td>
+                          <td class="mono">{{ tool.rows | number }}</td>
+                          <td class="mono">{{ tool.errors | number }}</td>
+                          <td class="mono">{{ tool.warnings | number }}</td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Audience</span><h2>Browsers</h2></div>
+              </div>
+              @if (a.browsers.length === 0) {
+                <div class="empty-state">No browser data yet.</div>
+              } @else {
+                <div class="bar-list">
+                  @for (item of a.browsers; track item.browser) {
+                    <div class="bar-row">
+                      <span class="bar-label">{{ item.browser }}</span>
+                      <span class="bar-track"><i [style.width]="barWidth(item.views, maxValue(a.browsers))"></i></span>
+                      <b>{{ item.views | number }}</b>
+                    </div>
+                  }
+                </div>
+              }
+            </article>
+          </section>
+        }
+      }
+
+      @case ('users') {
+        <div class="toolbar">
+          <input
+            class="admin-input"
+            type="search"
+            placeholder="Search by email…"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+            (keyup.enter)="loadUsers()"
+          />
+          <button class="btn sm" type="button" (click)="loadUsers()" [disabled]="loading()">Search</button>
+          <span class="muted">{{ users().length }} account(s)</span>
+        </div>
+
+        <section class="panel">
+          @if (users().length === 0) {
+            <div class="empty-state">No accounts match this search.</div>
+          } @else {
+            <div class="tablewrap admin-tablewrap tall">
+              <table>
+                <thead>
+                  <tr><th>Email</th><th>Plan</th><th>Status</th><th>Jobs</th><th>Last job</th><th>Joined</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  @for (item of users(); track item.id) {
+                    <tr>
+                      <td>{{ item.email }}</td>
+                      <td>
+                        <select class="admin-select" [value]="item.plan" [disabled]="busyId() === item.id" (change)="updatePlan(item, $any($event.target).value)">
+                          <option value="Free">Free</option>
+                          <option value="Pro">Pro</option>
+                        </select>
+                      </td>
+                      <td><span class="badge" [class.error]="item.disabled">{{ item.disabled ? 'Suspended' : 'Active' }}</span></td>
+                      <td class="mono">{{ item.jobs | number }}</td>
+                      <td class="mono">{{ item.lastJobAt ? (item.lastJobAt | date:'short') : '—' }}</td>
+                      <td class="mono">{{ item.createdAt | date:'mediumDate' }}</td>
+                      <td class="row-actions">
+                        <button class="btn xs" type="button" (click)="toggleDisabled(item)" [disabled]="busyId() === item.id">
+                          {{ item.disabled ? 'Enable' : 'Suspend' }}
+                        </button>
+                        <button class="btn xs danger" type="button" (click)="deleteUser(item)" [disabled]="busyId() === item.id">Delete</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+
+      @case ('jobs') {
+        <div class="range-bar">
+          @for (status of ['', 'Queued', 'Running', 'Completed', 'Failed']; track status) {
+            <button type="button" [class.active]="jobStatus() === status" (click)="loadJobs(status)">{{ status || 'All' }}</button>
+          }
+          <span class="muted">{{ jobs().length }} job(s)</span>
+        </div>
+
+        <section class="panel">
+          @if (jobs().length === 0) {
+            <div class="empty-state">No jobs match this filter.</div>
+          } @else {
+            <div class="tablewrap admin-tablewrap tall">
+              <table>
+                <thead>
+                  <tr><th>Job</th><th>User</th><th>Platform</th><th>Status</th><th>Files</th><th>Rows</th><th>Errors</th><th>Warnings</th><th>Created</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                  @for (job of jobs(); track job.id) {
+                    <tr>
+                      <td class="mono">#{{ job.id }}</td>
+                      <td>{{ job.userEmail || '—' }}</td>
+                      <td><span class="tag">{{ job.platform }}</span></td>
+                      <td>
+                        <span class="badge" [class.ok]="job.status === 'Completed'" [class.warn]="job.status === 'Queued' || job.status === 'Running'" [class.error]="job.status === 'Failed'">{{ job.status }}</span>
+                      </td>
+                      <td class="mono">{{ job.files }}</td>
+                      <td class="mono">{{ job.rowsProcessed | number }}</td>
+                      <td class="mono">{{ job.errors | number }}</td>
+                      <td class="mono">{{ job.warnings | number }}</td>
+                      <td class="mono">{{ job.createdAt | date:'short' }}</td>
+                      <td class="row-actions">
+                        <button class="btn xs" type="button" (click)="retryJob(job)" [disabled]="busyId() === job.id || job.status === 'Queued' || job.status === 'Running'">Retry</button>
+                        <button class="btn xs danger" type="button" (click)="deleteJob(job)" [disabled]="busyId() === job.id">Delete</button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+
+      @case ('settings') {
+        @if (settingsDraft(); as draft) {
+          <form class="admin-grid two" (submit)="saveSettings($event)">
+            <section class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Banner</span><h2>Announcement</h2></div>
+              </div>
+              <label class="checkrow admin-check">
+                <input type="checkbox" [checked]="settingsEnabled('announcement_enabled')" (change)="toggleSetting('announcement_enabled', $any($event.target).checked)" />
+                Show announcement banner on the public site
+              </label>
+              <label class="admin-field">
+                <span>Tone</span>
+                <select class="admin-select" [value]="draft.announcement_tone" (change)="setSetting('announcement_tone', $any($event.target).value)">
+                  <option value="info">Info (indigo)</option>
+                  <option value="success">Success (green)</option>
+                  <option value="warning">Warning (amber)</option>
+                </select>
+              </label>
+              <label class="admin-field">
+                <span>Message</span>
+                <textarea class="admin-input" rows="4" maxlength="280" [value]="draft.announcement_message" (input)="setSetting('announcement_message', $any($event.target).value)" placeholder="e.g. New Shopify guide is live — read it in the guides section."></textarea>
+              </label>
+              <p class="muted" style="font-size:12.5px">The banner is dismissible for visitors and is never shown on the admin page.</p>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Banner</span><h2>Maintenance notice</h2></div>
+              </div>
+              <label class="checkrow admin-check">
+                <input type="checkbox" [checked]="settingsEnabled('maintenance_enabled')" (change)="toggleSetting('maintenance_enabled', $any($event.target).checked)" />
+                Show maintenance notice on the public site
+              </label>
+              <label class="admin-field">
+                <span>Message</span>
+                <textarea class="admin-input" rows="4" maxlength="280" [value]="draft.maintenance_message" (input)="setSetting('maintenance_message', $any($event.target).value)" placeholder="e.g. Scheduled maintenance tonight 02:00–03:00 UTC."></textarea>
+              </label>
+              <p class="muted" style="font-size:12.5px">The notice is informational; it does not block visitors or the API.</p>
+            </section>
+
+            <section class="panel span-two">
+              <div class="panel-head">
+                <div><span class="eyebrow">Save</span><h2>Apply site settings</h2></div>
+              </div>
+              <p class="muted">Changes are stored in the database and picked up by the public site on the next request.</p>
+              <button class="btn primary" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save settings' }}</button>
+            </section>
+          </form>
+
+          <section class="admin-grid two" style="margin-top:18px">
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">System</span><h2>Limits</h2></div>
+              </div>
+              @if (overview(); as o) {
+                <div class="sys-list">
+                  <div><span>Free plan</span><b>{{ o.system.freeMaxFiles }} files / {{ fmtBytes(o.system.freeMaxBytes) }}</b></div>
+                  <div><span>Pro plan</span><b>{{ o.system.proMaxFiles }} files / {{ fmtBytes(o.system.proMaxBytes) }}</b></div>
+                  <div><span>Job file retention</span><b>{{ o.system.retentionHours }} hours</b></div>
+                  <div><span>Analytics retention</span><b>{{ o.system.analyticsRetentionDays }} days</b></div>
+                </div>
+              }
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <div><span class="eyebrow">Maintenance</span><h2>Storage cleanup</h2></div>
+              </div>
+              <p class="muted">Deletes expired temporary job files and trims old analytics records. Safe to run at any time.</p>
+              <button class="btn sm" type="button" (click)="cleanup()" [disabled]="loading()">Run cleanup now</button>
+            </article>
+          </section>
+        }
+      }
+
+      @case ('audit') {
+        <section class="panel">
+          <div class="panel-head">
+            <div><span class="eyebrow">Security</span><h2>Admin audit log</h2></div>
+            <span class="muted">Latest 100 actions</span>
+          </div>
+          @if (audit().length === 0) {
+            <div class="empty-state">No admin actions recorded yet.</div>
+          } @else {
+            <div class="tablewrap admin-tablewrap tall">
+              <table>
+                <thead><tr><th>Action</th><th>Admin</th><th>Target</th><th>Detail</th><th>When</th></tr></thead>
+                <tbody>
+                  @for (entry of audit(); track entry.id) {
+                    <tr>
+                      <td><span class="tag">{{ entry.action }}</span></td>
+                      <td>{{ entry.adminEmail }}</td>
+                      <td class="mono">{{ entry.target || '—' }}</td>
+                      <td class="mono">{{ entry.detail || '—' }}</td>
+                      <td class="mono">{{ entry.createdAt | date:'short' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </section>
+      }
+    }
+
+    <footer class="admin-footer">
+      <span>ImportGuard control panel · first-party analytics only</span>
+      <span>{{ generatedLabel() }}</span>
+    </footer>
+  </main>
+</div>
