@@ -121,6 +121,30 @@ export function createSqliteDb(options = {}) {
     clearFiles: db.prepare(
       'UPDATE job_files SET original_file = NULL, corrected_file = NULL, report_file = NULL WHERE id = ?',
     ),
+    adminTotals: db.prepare(`SELECT
+      (SELECT COUNT(*) FROM users) AS users,
+      (SELECT COUNT(*) FROM jobs) AS jobs,
+      (SELECT COUNT(*) FROM job_files) AS files,
+      (SELECT COALESCE(SUM(rows), 0) FROM job_files) AS rowsProcessed,
+      (SELECT COALESCE(SUM(errors), 0) FROM job_files) AS errors,
+      (SELECT COALESCE(SUM(warnings), 0) FROM job_files) AS warnings,
+      (SELECT COUNT(*) FROM jobs WHERE status = 'Completed') AS completed,
+      (SELECT COUNT(*) FROM jobs WHERE status = 'Failed') AS failed,
+      (SELECT COUNT(*) FROM jobs WHERE status IN ('Queued', 'Running')) AS active`),
+    adminPlatformCounts: db.prepare(
+      'SELECT platform, COUNT(*) AS count FROM jobs GROUP BY platform ORDER BY count DESC',
+    ),
+    adminRecentUsers: db.prepare(`SELECT u.id, u.email, u.plan, u.created_at AS createdAt,
+        (SELECT COUNT(*) FROM jobs j WHERE j.user_id = u.id) AS jobs
+      FROM users u ORDER BY u.id DESC LIMIT 12`),
+    adminRecentJobs: db.prepare(`SELECT j.id, j.platform, j.status, j.created_at AS createdAt,
+        u.email AS userEmail,
+        (SELECT COUNT(*) FROM job_files f WHERE f.job_id = j.id) AS files,
+        (SELECT COALESCE(SUM(f.rows), 0) FROM job_files f WHERE f.job_id = j.id) AS rowsProcessed,
+        (SELECT COALESCE(SUM(f.errors), 0) FROM job_files f WHERE f.job_id = j.id) AS errors,
+        (SELECT COALESCE(SUM(f.warnings), 0) FROM job_files f WHERE f.job_id = j.id) AS warnings
+      FROM jobs j LEFT JOIN users u ON u.id = j.user_id
+      ORDER BY j.id DESC LIMIT 20`),
   };
 
   return {
@@ -187,6 +211,15 @@ export function createSqliteDb(options = {}) {
     },
     async clearStoredFiles(fileId) {
       stmt.clearFiles.run(Number(fileId));
+    },
+
+    async adminOverview() {
+      return {
+        totals: stmt.adminTotals.get(),
+        platformCounts: stmt.adminPlatformCounts.all(),
+        recentUsers: stmt.adminRecentUsers.all(),
+        recentJobs: stmt.adminRecentJobs.all(),
+      };
     },
 
     async ensureSchema() {},

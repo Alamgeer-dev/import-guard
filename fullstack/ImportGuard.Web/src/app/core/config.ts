@@ -74,6 +74,54 @@ export interface AuthUser {
   token: string;
   email: string;
   plan: string;
+  isAdmin?: boolean;
+  createdAt?: string;
+}
+
+/* ---------------- admin ---------------- */
+
+export interface AdminTotals {
+  users: number;
+  jobs: number;
+  files: number;
+  rowsProcessed: number;
+  errors: number;
+  warnings: number;
+  completed: number;
+  failed: number;
+  active: number;
+}
+
+export interface AdminPlatformCount {
+  platform: string;
+  count: number;
+}
+
+export interface AdminUser {
+  id: number;
+  email: string;
+  plan: string;
+  createdAt: string;
+  jobs: number;
+}
+
+export interface AdminJob {
+  id: number;
+  platform: string;
+  status: string;
+  createdAt: string;
+  userEmail?: string;
+  files: number;
+  rowsProcessed: number;
+  errors: number;
+  warnings: number;
+}
+
+export interface AdminOverview {
+  totals: AdminTotals;
+  platformCounts: AdminPlatformCount[];
+  recentUsers: AdminUser[];
+  recentJobs: AdminJob[];
 }
 
 export interface GoogleAuthConfig {

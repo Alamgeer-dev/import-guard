@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { AnalysisResult, API_BASE, JobInfo, MapResult, TypeResult } from './config';
+import { AdminOverview, AnalysisResult, API_BASE, JobInfo, MapResult, TypeResult } from './config';
 
 export interface EncodingOptions {
   fixMojibake: boolean;
@@ -56,5 +56,9 @@ export class ApiService {
 
   download(jobId: number, fileId: number, kind: 'corrected' | 'report'): Observable<Blob> {
     return this.http.get(this.downloadUrl(jobId, fileId, kind), { responseType: 'blob' });
+  }
+
+  adminOverview(): Observable<AdminOverview> {
+    return this.http.get<AdminOverview>(`${API_BASE}/api/admin/overview`);
   }
 }

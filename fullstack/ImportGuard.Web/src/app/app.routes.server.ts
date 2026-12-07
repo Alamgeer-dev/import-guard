@@ -7,6 +7,7 @@ import { GUIDES } from './core/guides';
  */
 export const serverRoutes: ServerRoute[] = [
   { path: 'dashboard', renderMode: RenderMode.Client },
+  { path: 'admin', renderMode: RenderMode.Client },
   { path: 'login', renderMode: RenderMode.Client },
   { path: 'register', renderMode: RenderMode.Client },
   {

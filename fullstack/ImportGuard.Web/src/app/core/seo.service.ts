@@ -131,6 +131,11 @@ const PAGES: Record<string, PageSeo> = {
     description: 'Your ImportGuard bulk import dashboard.',
     robots: 'noindex, nofollow',
   },
+  '/admin': {
+    title: 'Admin — ImportGuard',
+    description: 'Private ImportGuard administration console.',
+    robots: 'noindex, nofollow',
+  },
 };
 
 const NOT_FOUND: PageSeo = {

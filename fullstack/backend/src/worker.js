@@ -39,6 +39,7 @@ const APP_ROUTES = new Set([
   '/login',
   '/register',
   '/dashboard',
+  '/admin',
 ]);
 
 const LEGACY_REDIRECTS = new Map(
@@ -51,6 +52,7 @@ const NOINDEX_PATHS = new Map([
   ['/login', 'noindex, follow'],
   ['/register', 'noindex, follow'],
   ['/dashboard', 'noindex, nofollow'],
+  ['/admin', 'noindex, nofollow'],
 ]);
 
 function configFromEnv(env) {
@@ -64,6 +66,7 @@ function configFromEnv(env) {
     proMaxFiles: env.PRO_MAX_FILES,
     proMaxBytes: env.PRO_MAX_BYTES,
     retentionHours: env.RETENTION_HOURS,
+    adminEmails: env.ADMIN_EMAILS,
   };
 }
 

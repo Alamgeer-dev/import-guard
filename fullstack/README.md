@@ -80,6 +80,7 @@ Useful local environment variables:
 | `PRO_MAX_FILES` / `PRO_MAX_BYTES` | `50` / `50,000,000` | Pro plan bulk limits |
 | `ANON_TEXT_LIMIT` | `1,000,000` | Max bytes for anonymous text endpoints |
 | `RETENTION_HOURS` | `24` | How long generated files are kept |
+| `ADMIN_EMAILS` | empty (admin disabled) | Comma-separated account emails allowed to open `/admin` and call admin API routes |
 
 ### Run the production build locally with Wrangler
 
@@ -119,6 +120,21 @@ npx wrangler secret put JWT_SECRET
 
 Optionally set the plan/retention values from the table above as Worker
 variables in `wrangler.toml` or the Cloudflare dashboard.
+
+To enable the private admin console, set your account email as the admin
+allowlist:
+
+```powershell
+npx wrangler secret put ADMIN_EMAILS
+# enter one or more comma-separated emails, e.g. you@example.com
+```
+
+The allowlist is enforced by the API, not just the UI. Every `/api/admin/*`
+request is checked server-side, and an empty allowlist disables the admin
+routes entirely. The `/admin` page is `noindex`, excluded from the sitemap and
+only linked in the navigation for allowlisted accounts. For local Node
+development, set `ADMIN_EMAILS` in the shell environment; for `wrangler dev`,
+add it to `.dev.vars`.
 
 ### 3. Optional: enable Sign in with Google
 
@@ -259,6 +275,7 @@ npm run smoke
 | GET | `/api/jobs` | List the current user's jobs |
 | GET | `/api/jobs/{id}` | Job detail |
 | GET | `/api/jobs/{id}/download/{fileId}?kind=corrected\|report` | Download results |
+| GET | `/api/admin/overview` | Aggregated stats for allowlisted admins only |
 
 Anonymous validation is capped by `ANON_TEXT_LIMIT` (1 MB). Bulk limits are
 enforced per plan (`Free` / `Pro`).
@@ -273,6 +290,9 @@ enforced per plan (`Free` / `Pro`).
   Angular build sends single-file text to the API and stores bulk files
   temporarily in D1 (or R2 when configured).
 - Generated files are removed after `RETENTION_HOURS`.
+- Admin access is an email allowlist (`ADMIN_EMAILS`) checked on every admin API
+  request. The admin overview shows account emails and aggregate job statistics,
+  never uploaded file contents.
 - Bearer tokens are stored in `localStorage` by the Angular client.
 
 ## Verified flows

@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 import { API_BASE, AuthUser, GoogleAuthConfig } from './config';
 
 const STORAGE_KEY = 'importguard.auth';
@@ -33,6 +33,14 @@ export class AuthService {
 
   googleConfig(): Observable<GoogleAuthConfig> {
     return this.http.get<GoogleAuthConfig>(`${API_BASE}/api/auth/google/config`);
+  }
+
+  /** Refresh the signed-in account from the API (keeps the current token). */
+  me(): Observable<AuthUser> {
+    return this.http.get<Omit<AuthUser, 'token'>>(`${API_BASE}/api/auth/me`).pipe(
+      map(account => ({ ...account, token: this.token() ?? '' })),
+      tap(user => this.store(user)),
+    );
   }
 
   loginWithGoogle(credential: string): Observable<AuthUser> {

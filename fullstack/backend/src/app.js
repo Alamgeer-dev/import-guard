@@ -43,6 +43,7 @@ const DEFAULTS = {
   proMaxFiles: 50,
   proMaxBytes: 50_000_000,
   retentionHours: 24,
+  adminEmails: '',
 };
 
 function normalizeConfig(config = {}) {
@@ -57,6 +58,15 @@ function normalizeConfig(config = {}) {
 }
 
 const byteLength = (text) => encoder.encode(String(text ?? '')).length;
+
+function parseAdminEmails(value) {
+  return new Set(
+    String(value || '')
+      .split(',')
+      .map(normalizeEmail)
+      .filter(Boolean),
+  );
+}
 
 function baseName(name) {
   const clean = String(name || 'upload.csv').replace(/\\/g, '/');
@@ -86,6 +96,17 @@ export function createApp({ db, storage, config = {}, background } = {}) {
   const authConfig = { secret: cfg.jwtSecret, expiryDays: cfg.jwtExpiryDays };
   const requireUser = requireAuth(authConfig);
   const requestLimit = Math.max(cfg.proMaxBytes, 60_000_000);
+
+  // Admin access is opt-in: an empty allowlist disables /admin entirely.
+  const adminEmails = parseAdminEmails(cfg.adminEmails);
+  const isAdminEmail = (email) => adminEmails.has(normalizeEmail(email));
+  const requireAdmin = async (c, next) => {
+    const claims = c.get('user');
+    if (!isAdminEmail(claims.email)) {
+      return c.json({ message: 'This account does not have admin access.' }, 403);
+    }
+    await next();
+  };
 
   const schedule = typeof background === 'function'
     ? background
@@ -157,7 +178,7 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     if (!user) return c.json({ message: 'Could not create your account. Please try again.' }, 500);
 
     const token = await signToken(user, authConfig);
-    return c.json({ token, email: user.email, plan: user.plan });
+    return c.json({ token, email: user.email, plan: user.plan, isAdmin: isAdminEmail(user.email) });
   });
 
   app.post('/api/auth/register', async (c) => {
@@ -175,7 +196,7 @@ export function createApp({ db, storage, config = {}, background } = {}) {
     const { hash, salt } = await hashPassword(password);
     const user = await db.createUser({ email, passwordHash: hash, passwordSalt: salt });
     const token = await signToken(user, authConfig);
-    return c.json({ token, email: user.email, plan: user.plan });
+    return c.json({ token, email: user.email, plan: user.plan, isAdmin: isAdminEmail(user.email) });
   });
 
   app.post('/api/auth/login', async (c) => {
@@ -189,14 +210,25 @@ export function createApp({ db, storage, config = {}, background } = {}) {
       return c.json({ message: 'Invalid email or password.' }, 401);
     }
     const token = await signToken(user, authConfig);
-    return c.json({ token, email: user.email, plan: user.plan });
+    return c.json({ token, email: user.email, plan: user.plan, isAdmin: isAdminEmail(user.email) });
   });
 
   app.get('/api/auth/me', requireUser, async (c) => {
     const claims = c.get('user');
     const user = await db.findUserById(claims.sub);
     if (!user) return c.json({ message: 'Please sign in again.' }, 401);
-    return c.json({ email: user.email, plan: user.plan, createdAt: user.created_at });
+    return c.json({
+      email: user.email,
+      plan: user.plan,
+      createdAt: user.created_at,
+      isAdmin: isAdminEmail(user.email),
+    });
+  });
+
+  /* ---------------- admin (allowlist only) ---------------- */
+
+  app.get('/api/admin/overview', requireUser, requireAdmin, async (c) => {
+    return c.json(await db.adminOverview());
   });
 
   /* ---------------- tools ---------------- */

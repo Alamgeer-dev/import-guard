@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { adminGuard } from './core/admin.guard';
 import { authGuard } from './core/auth.guard';
 
 export const routes: Routes = [
@@ -34,5 +35,6 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./pages/auth.page').then(m => m.AuthPage), data: { mode: 'login' }, title: 'Sign in — ImportGuard' },
   { path: 'register', loadComponent: () => import('./pages/auth.page').then(m => m.AuthPage), data: { mode: 'register' }, title: 'Create account — ImportGuard' },
   { path: 'dashboard', loadComponent: () => import('./pages/dashboard.page').then(m => m.DashboardPage), canActivate: [authGuard], title: 'Bulk Import Dashboard — ImportGuard' },
+  { path: 'admin', loadComponent: () => import('./pages/admin.page').then(m => m.AdminPage), canActivate: [adminGuard], title: 'Admin — ImportGuard' },
   { path: '**', loadComponent: () => import('./pages/not-found.page').then(m => m.NotFoundPage), title: 'Page not found — ImportGuard' }
 ];
