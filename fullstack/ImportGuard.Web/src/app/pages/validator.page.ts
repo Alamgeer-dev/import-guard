@@ -143,6 +143,36 @@ import { ToastService } from '../core/toast.service';
     </section>
 
     <section class="section">
+      <div class="container prose" style="max-width:900px">
+        <div class="eyebrow">Before you import</div>
+        <h2>{{ platform().name }} import errors to check first.</h2>
+        @for (paragraph of platform().overview; track paragraph) {
+          <p>{{ paragraph }}</p>
+        }
+        <h3>Common {{ platform().name }} CSV errors</h3>
+        <ul>
+          @for (item of platform().commonErrors; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container" style="max-width:860px">
+        <div class="section-head"><div><div class="eyebrow">FAQ</div><h2>{{ platform().name }} import questions.</h2></div></div>
+        <div class="faq">
+          @for (item of platform().faqs; track item.q; let first = $first) {
+            <details [attr.open]="first ? '' : null">
+              <summary>{{ item.q }}</summary>
+              <p>{{ item.a }}</p>
+            </details>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="container">
         <div class="section-head">
           <div><div class="eyebrow">Other destinations</div><h2>Validate for a different platform.</h2></div>

@@ -10,7 +10,11 @@
 /data-type-checker
 /encoding-repair
 /guides
+/guides/shopify-invalid-variant-error
+/guides/five-csv-errors-that-break-imports
+/guides/fix-mixed-date-formats-csv
+/guides/fix-cafe-mojibake-csv-encoding
+/guides/migrate-products-between-platforms
+/guides/hubspot-contact-import-checklist
 /pricing
 /about
-/login
-/register

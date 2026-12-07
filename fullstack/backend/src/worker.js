@@ -28,6 +28,12 @@ const APP_ROUTES = new Set([
   '/data-type-checker',
   '/encoding-repair',
   '/guides',
+  '/guides/shopify-invalid-variant-error',
+  '/guides/five-csv-errors-that-break-imports',
+  '/guides/fix-mixed-date-formats-csv',
+  '/guides/fix-cafe-mojibake-csv-encoding',
+  '/guides/migrate-products-between-platforms',
+  '/guides/hubspot-contact-import-checklist',
   '/pricing',
   '/about',
   '/login',
@@ -97,12 +103,34 @@ async function apiFetch(request, env, ctx) {
 
 function withStatus(response, status, pathname) {
   const headers = new Headers(response.headers);
-  headers.set('cache-control', 'no-store');
   const robots = NOINDEX_PATHS.get(pathname);
-  if (robots || status === 404) {
+  const isPrivate = Boolean(robots) || status === 404;
+  headers.set(
+    'cache-control',
+    isPrivate
+      ? 'no-store'
+      : 'public, max-age=0, s-maxage=3600, must-revalidate',
+  );
+  if (isPrivate) {
     headers.set('x-robots-tag', robots || 'noindex, nofollow');
   }
   return new Response(response.body, { status, headers });
+}
+
+/** Cache hashed bundles for a year and stable images for a day. */
+function withAssetCache(response, pathname) {
+  if (!response.ok) return response;
+  const hashed = /[-.][A-Za-z0-9_-]{8,}\.(js|css)$/i.test(pathname);
+  const image = /\.(png|jpe?g|webp|svg|ico|woff2?)$/i.test(pathname);
+  const cache = hashed
+    ? 'public, max-age=31536000, immutable'
+    : image
+      ? 'public, max-age=86400'
+      : null;
+  if (!cache) return response;
+  const headers = new Headers(response.headers);
+  headers.set('cache-control', cache);
+  return new Response(response.body, { status: response.status, headers });
 }
 
 async function assetFetch(request, env) {
@@ -150,7 +178,7 @@ async function assetFetch(request, env) {
   }
 
   const response = await env.ASSETS.fetch(request);
-  if (response.status !== 404) return response;
+  if (response.status !== 404) return withAssetCache(response, pathname);
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return response;
 

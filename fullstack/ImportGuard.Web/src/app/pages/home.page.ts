@@ -18,7 +18,7 @@ import { PLATFORMS } from '../core/platforms';
           </div>
           <div class="trust">
             <span><b>✓</b> No sign-up required</span>
-            <span><b>✓</b> Small files stay in your browser</span>
+            <span><b>✓</b> Single-file checks are not stored</span>
             <span><b>✓</b> Corrected file + full report</span>
           </div>
         </div>
@@ -49,21 +49,21 @@ import { PLATFORMS } from '../core/platforms';
           </ul>
           <div class="hs-foot">
             <a class="btn sm primary" routerLink="/tools">Explore the tools →</a>
-            <span class="hs-note">No sign-up · files stay private</span>
+            <span class="hs-note">No sign-up · single-file checks not stored</span>
           </div>
         </div>
         <div class="hero-visual" aria-label="Example import readiness report">
           <div class="rp-head"><strong>Import readiness report</strong><span>products_export.csv</span></div>
           <div class="rp-stats">
-            <div class="rp-stat bad"><b>18,420</b><span>Need correction</span></div>
-            <div class="rp-stat good"><b>1,280</b><span>Valid rows</span></div>
-            <div class="rp-stat err"><b>300</b><span>Errors</span></div>
+            <div class="rp-stat"><b>1,800</b><span>Rows checked</span></div>
+            <div class="rp-stat good"><b>1,500</b><span>Valid rows</span></div>
+            <div class="rp-stat err"><b>300</b><span>Need correction</span></div>
           </div>
-          <div class="rp-row"><span>Missing product title</span><div class="bar"><i style="width:78%"></i></div><b>320</b></div>
-          <div class="rp-row"><span>Invalid price</span><div class="bar"><i style="width:51%"></i></div><b>210</b></div>
-          <div class="rp-row"><span>Duplicate SKU</span><div class="bar"><i style="width:44%"></i></div><b>180</b></div>
-          <div class="rp-row"><span>Invalid image URL</span><div class="bar"><i style="width:66%"></i></div><b>270</b></div>
-          <div class="rp-row"><span>Missing variant data</span><div class="bar"><i style="width:72%"></i></div><b>300</b></div>
+          <div class="rp-row"><span>Missing product title</span><div class="bar"><i style="width:27%"></i></div><b>80</b></div>
+          <div class="rp-row"><span>Invalid price</span><div class="bar"><i style="width:18%"></i></div><b>55</b></div>
+          <div class="rp-row"><span>Duplicate SKU</span><div class="bar"><i style="width:13%"></i></div><b>40</b></div>
+          <div class="rp-row"><span>Invalid image URL</span><div class="bar"><i style="width:22%"></i></div><b>65</b></div>
+          <div class="rp-row"><span>Missing variant data</span><div class="bar"><i style="width:20%"></i></div><b>60</b></div>
           <div class="rp-foot"><span>◉ Diagnostics complete</span><span>Download corrected file →</span></div>
         </div>
       </div>
@@ -101,7 +101,7 @@ import { PLATFORMS } from '../core/platforms';
           <a class="card feature" routerLink="/validator" style="position:relative">
             <div class="ic">⌘</div><h3>Universal CSV Import Validator</h3>
             <p>Detect columns, validate required fields, prices, emails, URLs, duplicates and dates for any destination.</p>
-            <div class="meta"><span class="tag">Most used</span><span>CSV · XLSX (static)</span></div>
+            <div class="meta"><span class="tag">Most used</span><span>CSV · TSV</span></div>
           </a>
           <a class="card" routerLink="/shopify-csv-validator">
             <div class="ic">S</div><h3>Shopify Product CSV Validator</h3>
@@ -167,7 +167,7 @@ import { PLATFORMS } from '../core/platforms';
           </div>
         </div>
         <div class="grid four">
-          <div class="step"><div class="num">01 / UPLOAD</div><h3>Drop your file</h3><p>CSV or TSV. Small files are processed by the API in one request.</p></div>
+          <div class="step"><div class="num">01 / UPLOAD</div><h3>Drop your file</h3><p>CSV or TSV up to 1 MB is validated in one request.</p></div>
           <div class="step"><div class="num">02 / CHOOSE</div><h3>Pick the destination</h3><p>Shopify, WooCommerce, HubSpot, Salesforce, Magento or a generic import.</p></div>
           <div class="step"><div class="num">03 / DIAGNOSE</div><h3>Read the report</h3><p>Every issue with the row, column, severity and the value that caused it.</p></div>
           <div class="step"><div class="num">04 / FIX</div><h3>Download &amp; import</h3><p>Get a corrected CSV plus a full diagnostic report for your team.</p></div>
@@ -179,7 +179,7 @@ import { PLATFORMS } from '../core/platforms';
       <div class="container">
         <div class="cta-band">
           <div>
-            <div class="eyebrow">Full-stack, private by default</div>
+            <div class="eyebrow">Private by default</div>
             <h2>Stop guessing. Start your next import with a clean file.</h2>
             <p>Free single-file validation, or sign in for bulk jobs with per-file reports and corrected downloads.</p>
           </div>

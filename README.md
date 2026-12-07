@@ -1,70 +1,59 @@
 # ImportGuard — Data Import Intelligence
 
-A working, privacy-first website for validating and repairing CSV/Excel files before importing them into business systems. Built from the `Data_Cleaning___Migration_Toolkit.md` research document (final direction: **ImportGuard**, the universal data import and validation platform).
+**Live site:** https://import-guard.alamgeer-dev.workers.dev/
 
-## Run it
+ImportGuard is a CSV validation and repair toolkit for people who move data between systems. Upload a spreadsheet, choose the destination, and get a row-by-row diagnosis of missing fields, invalid prices, duplicate SKUs, mixed dates and encoding problems — plus a corrected CSV.
 
-Open `index.html` directly, or serve the folder over localhost:
+- **Destination profiles:** Shopify, WooCommerce, HubSpot, Salesforce, Magento and a generic CSV profile.
+- **Repair tools:** column mapping, data-type profiling, encoding/mojibake repair.
+- **Guides:** practical articles for the CSV errors people search for most.
+- **Bulk jobs:** accounts, JWT auth, queued validation and downloadable reports.
 
-```bash
-cd "D:\GAG Project\ImportGuard"
-python -m http.server 8080
-# then visit http://localhost:8080
+## Privacy
+
+Single-file tools send the file text to the ImportGuard API over HTTPS for validation and return the result immediately; the request is not stored. Bulk job files are stored temporarily and deleted automatically after 24 hours. No file contents are sent to a third party, and there are no third-party analytics or advertising pixels.
+
+## The full-stack app
+
+The production app lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a Hono.js API on the back end. Both deploy together as **one Cloudflare Worker**: Workers Assets serve the Angular build, `/api/*` serves the Hono routes, and D1 stores accounts, jobs and temporary files (R2 is optional).
+
+```powershell
+# from the repository root
+npm --prefix fullstack/ImportGuard.Web install
+npm --prefix fullstack/ImportGuard.Web run start
+
+# local API (separate terminal)
+npm --prefix fullstack/backend install
+npm --prefix fullstack/backend run dev
 ```
 
-CSV/TSV/TXT tools work fully offline. XLSX support loads SheetJS from a CDN, so it needs an internet connection.
-
-## Pages
-
-| Page | Purpose |
-| --- | --- |
-| `index.html` | Home — positioning, flagship tools, platform validators, CTA |
-| `tools.html` | Tool directory and roadmap |
-| `validator.html` | Universal CSV import validator |
-| `shopify-csv-validator.html` | Shopify product profile |
-| `woocommerce-csv-validator.html` | WooCommerce product profile |
-| `hubspot-csv-validator.html` | HubSpot contacts profile |
-| `salesforce-csv-validator.html` | Salesforce leads/contacts profile |
-| `magento-csv-validator.html` | Magento product profile |
-| `column-mapper.html` | Source → destination column mapping with preview |
-| `data-type-checker.html` | Column profiling, mixed types, dates, numbers-as-text |
-| `encoding-repair.html` | Mojibake, BOM, whitespace and line-ending repair |
-| `guides.html` | SEO guides and FAQ |
-| `pricing.html` | Free / planned Pro / Business + API |
-| `about.html` | Privacy, direction and contact |
-
-## Files
-
-- `css/style.css` — shared design system (dark SaaS UI, responsive)
-- `js/csv-engine.js` — CSV parser, destination profiles, diagnostics, repair, export
-- `js/site.js` — header/footer injection and the four interactive tool components
-
-## What works
-
-- Drag-and-drop or file picker, plus sample data for every tool
-- Quoted CSV fields, escaped quotes, delimiters `, ; \t |`, CRLF/LF
-- Required-field, email, URL, price, quantity, duplicate-ID, date and encoding checks
-- Severity-tagged issue table, filters, readiness score, corrected CSV + report download
-- Automatic column mapping suggestions with editable dropdowns and live preview
-- Column type inference with auto-fix export
-- Live before/after encoding repair with individual fix toggles
-
-All processing happens in the browser; no file contents are uploaded.
-
-## Full-stack version
-
-A full-stack build with accounts, JWT auth, bulk jobs and downloads lives in [`fullstack/`](fullstack/). It uses Angular 21 on the front end and a Hono.js API on the back end. Both deploy together as **one Cloudflare Worker**: Workers Assets serve the Angular build, `/api/*` serves the Hono routes, and D1 stores accounts, jobs and temporary files (R2 is optional).
+Deploy:
 
 ```powershell
 npx wrangler d1 migrations apply importguard --remote
 npx wrangler secret put JWT_SECRET
-npm run deploy   # wrangler deploy, which runs the build from wrangler.toml
+npx wrangler deploy   # wrangler.toml runs the Angular build automatically
 ```
 
-See [`fullstack/README.md`](fullstack/README.md) for the full Cloudflare deployment steps, local development, and the API surface.
+See [`fullstack/README.md`](fullstack/README.md) for the full Cloudflare deployment steps, local development and the API surface.
+
+## SEO and prerendering
+
+Public pages are prerendered at build time so crawlers receive the correct title, canonical, description, structured data and page content in the initial HTML. Account pages (`/login`, `/register`, `/dashboard`) stay client-only and are marked `noindex`.
+
+- Routes to prerender: [`fullstack/ImportGuard.Web/src/routes.txt`](fullstack/ImportGuard.Web/src/routes.txt)
+- Per-page metadata and JSON-LD: [`fullstack/ImportGuard.Web/src/app/core/seo.service.ts`](fullstack/ImportGuard.Web/src/app/core/seo.service.ts)
+- Guide articles: [`fullstack/ImportGuard.Web/src/app/core/guides.ts`](fullstack/ImportGuard.Web/src/app/core/guides.ts)
+- Sitemap: [`fullstack/ImportGuard.Web/public/sitemap.xml`](fullstack/ImportGuard.Web/public/sitemap.xml)
+
+When you add a public page or guide, update the route, `routes.txt`, `PAGES` (or `GUIDES`), the Worker's `APP_ROUTES` in `fullstack/backend/src/worker.js`, and the sitemap.
+
+## Legacy static prototype
+
+The root-level `*.html`, `css/` and `js/` files are the original static prototype. They are not served by the full-stack Worker; clean URLs are prerendered by the Angular app. They are kept for reference.
 
 ## Planned (from the research document)
 
-- PDF reports, platform-specific premium templates
+- PDF reports and premium platform templates
 - Spreadsheet Health Report (SheetRescue direction)
 - Schema comparison / migration readiness (MigrationPilot direction)
